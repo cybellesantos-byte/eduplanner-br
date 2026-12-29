@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${titulo}">
+        Dashboard - EduPlanner
+    </title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/dashboard.css}"
+    >
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+
+            <div>
+                <span class="brand-name">
+                    EduPlanner
+                </span>
+
+                <small>
+                    Organize. Estude. Evolua.
+                </small>
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-nav">
+
+            <p class="nav-label">
+                MENU PRINCIPAL
+            </p>
+
+            <a
+                    href="/dashboard"
+                    class="nav-item active"
+            >
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a
+                    href="/disciplinas"
+                    class="nav-item"
+            >
+                <i class="bi bi-book-fill"></i>
+                <span>Disciplinas</span>
+            </a>
+
+            <a
+                    href="/grade"
+                    class="nav-item"
+            >
+                <i class="bi bi-clock-history"></i>
+                <span>Grade de aulas</span>
+            </a>
+
+            <a
+                    href="/tarefas"
+                    class="nav-item"
+            >
+                <i class="bi bi-check2-square"></i>
+                <span>Tarefas</span>
+            </a>
+
+            <a
+                    href="/planejamento"
+                    class="nav-item"
+            >
+                <i class="bi bi-calendar-week"></i>
+                <span>Planejamento</span>
+            </a>
+
+            <a
+                    href="/anotacoes"
+                    class="nav-item"
+            >
+                <i class="bi bi-journal-text"></i>
+                <span>Anotações</span>
+            </a>
+
+
+            <p class="nav-label nav-label-spaced">
+                ACOMPANHAMENTO
+            </p>
+
+            <a
+                    href="/cronometro"
+                    class="nav-item"
+            >
+                <i class="bi bi-stopwatch"></i>
+                <span>Cronômetro</span>
+            </a>
+
+            <a
+                    href="/metas"
+                    class="nav-item"
+            >
+                <i class="bi bi-bullseye"></i>
+                <span>Metas de estudo</span>
+            </a>
+
+            <a
+                    href="/progresso"
+                    class="nav-item"
+            >
+                <i class="bi bi-bar-chart-fill"></i>
+                <span>Progresso</span>
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+
+            <a href="/fale-conosco" class="nav-item">
+                <i class="bi bi-chat-dots"></i>
+                <span>Fale com a gente</span>
+            </a>
+
+            <a href="/configuracoes" class="nav-item">
+                <i class="bi bi-gear-fill"></i>
+                <span>Configurações</span>
+            </a>
+
+            <a href="/perfil" class="nav-item">
+                <i class="bi bi-person-circle"></i>
+                <span>Meu perfil</span>
+            </a>
+
+            <form action="/logout" method="post" class="form-sair">
+                <button type="submit" class="nav-item logout">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Sair</span>
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
+    <!-- PRINCIPAL -->
+    <main class="dashboard-main">
+
+        <!-- TOPO -->
+        <header class="topbar">
+
+            <button type="button"
+                    class="mobile-menu"
+                    id="mobileMenu"
+                    aria-label="Abrir o menu"
+                    aria-controls="sidebar"
+                    aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <form class="topbar-search"
+                  method="get"
+                  action="/busca"
+                  role="search">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                        type="search"
+                        name="q"
+                        placeholder="Pesquisar no EduPlanner..."
+                        aria-label="Pesquisar"
+                        minlength="2"
+                        maxlength="100"
+                        required
+                >
+
+            </form>
+
+
+            <div class="topbar-actions">
+
+                <!--/* Claro ou escuro num toque; o sino.js mostra o botão e troca o ícone. */-->
+                <button type="button" class="sino botao-tema" id="botaoTema" hidden>
+                    <i class="bi bi-moon-fill"></i>
+                </button>
+
+                <a class="sino"
+           id="sino"
+           href="/notificacoes"
+           aria-label="Notificações">
+            <i class="bi bi-bell"></i>
+            <span class="sino__contagem" id="sinoContagem" hidden></span>
+        </a>
+
+                <div class="topbar-divider"></div>
+
+                <a
+                        href="/perfil"
+                        class="user-mini"
+                >
+
+                    <div
+                            class="avatar avatar-small"
+                            th:text="${usuarioNome != null
+                            and !usuarioNome.isEmpty()
+                            ? usuarioNome.substring(0,1).toUpperCase()
+                            : 'E'}"
+                    >
+                        E
+                    </div>
+
+
+                    <div class="user-mini-info">
+
+                        <strong th:text="${usuarioNome}">
+                            Estudante
+                        </strong>
+
+                        <span>
+                            Meu perfil
+                        </span>
+
+                    </div>
+
+                    <i class="bi bi-chevron-down"></i>
+
+                </a>
+
+            </div>
+
+        </header>
+
+
+        <div class="dashboard-content">
+
+            <!-- BOAS-VINDAS -->
+            <section class="welcome-row">
+
+                <div>
+
+                    <span class="eyebrow">
+                        VISÃO GERAL
+                    </span>
+
+                    <h1>
+                        Olá,
+                        <span th:text="${usuarioNome}">
+                            estudante
+                        </span>!
+
+                        <span class="wave">
+                            👋
+                        </span>
+                    </h1>
+
+                    <p>
+                        Vamos organizar mais um dia de estudos?
+                    </p>
+
+                </div>
+
+
+                <a
+                        href="/tarefas"
+                        class="quick-action"
+                >
+                    <i class="bi bi-plus-lg"></i>
+                    Nova tarefa
+                </a>
+
+            </section>
+
+
+            <!-- COMECE POR AQUI: some quando os três passos estão feitos -->
+            <section class="card comece" th:unless="${passos.concluido()}" aria-labelledby="comeceTitulo">
+                <div class="comece__cabeca">
+                    <h2 id="comeceTitulo">Comece por aqui</h2>
+                    <span th:text="${passos.feitos()} + ' de 3 feitos'">0 de 3 feitos</span>
+                </div>
+                <ol class="comece__passos">
+                    <li th:classappend="${passos.temDisciplina} ? 'comece--feito'">
+                        <i class="bi" th:classappend="${passos.temDisciplina} ? 'bi-check-circle-fill' : 'bi-1-circle'" aria-hidden="true"></i>
+                        <div>
+                            <b>Cadastre suas disciplinas</b>
+                            <span>Elas organizam tarefas, anotações e metas.</span>
+                        </div>
+                        <a class="btn-outline" href="/disciplinas" th:unless="${passos.temDisciplina}">Cadastrar disciplina</a>
+                        <span class="comece__ok" th:if="${passos.temDisciplina}">Feito</span>
+                    </li>
+                    <li th:classappend="${passos.temTarefa} ? 'comece--feito'">
+                        <i class="bi" th:classappend="${passos.temTarefa} ? 'bi-check-circle-fill' : 'bi-2-circle'" aria-hidden="true"></i>
+                        <div>
+                            <b>Adicione uma tarefa com prazo</b>
+                            <span>Um trabalho, uma lista, o que precisa entregar.</span>
+                        </div>
+                        <a class="btn-outline" href="/tarefas" th:unless="${passos.temTarefa}">Adicionar tarefa</a>
+                        <span class="comece__ok" th:if="${passos.temTarefa}">Feito</span>
+                    </li>
+                    <li th:classappend="${passos.temAtividade} ? 'comece--feito'">
+                        <i class="bi" th:classappend="${passos.temAtividade} ? 'bi-check-circle-fill' : 'bi-3-circle'" aria-hidden="true"></i>
+                        <div>
+                            <b>Planeje quando vai estudar</b>
+                            <span>Escolha o dia no Planejamento.</span>
+                        </div>
+                        <a class="btn-outline" href="/planejamento" th:unless="${passos.temAtividade}">Planejar estudo</a>
+                        <span class="comece__ok" th:if="${passos.temAtividade}">Feito</span>
+                    </li>
+                </ol>
+            </section>
+
+            <!-- O QUE ESTUDAR HOJE: aqui só o resumo; o botão abre o dia organizado -->
+            <section class="panel estudar-hoje" th:if="${passos.temDisciplina or !plano.vazio()}" aria-labelledby="estudarHojeTitulo">
+                <i class="bi bi-lightbulb estudar-hoje__icone" aria-hidden="true"></i>
+                <div class="estudar-hoje__resumo">
+                    <h2 id="estudarHojeTitulo">O que estudar hoje</h2>
+                    <p th:with="planejados=${#lists.size(plano.hoje())}, materias=${#lists.size(sugestoes)}">
+                        <span th:if="${planejados > 0}" th:text="${planejados + (planejados == 1 ? ' item no seu plano' : ' itens no seu plano')}">2 itens no seu plano</span>
+                        <span th:if="${materias > 0}" th:text="${materias + (materias == 1 ? ' matéria pede atenção' : ' matérias pedem atenção')}">3 matérias pedem atenção</span>
+                        <span th:if="${planejados == 0 and materias == 0}">Nada urgente por agora.</span>
+                    </p>
+                </div>
+                <button type="button" class="estudar-hoje__botao" data-abrir-dia>
+                    Ver meu dia <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+            </section>
+
+            <dialog class="estudar-janela" id="janelaEstudarHoje" aria-labelledby="estudarJanelaTitulo">
+                <div class="estudar-janela__corpo">
+                    <header class="estudar-janela__topo">
+                        <h2 id="estudarJanelaTitulo">Seu dia</h2>
+                        <div class="estudar-janela__acoes">
+                            <a class="estudar-janela__planejamento" href="/planejamento">
+                                <i class="bi bi-calendar3" aria-hidden="true"></i> Ver planejamento
+                            </a>
+                            <button type="button" class="estudar-janela__fechar" data-fechar-dia aria-label="Fechar">
+                                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </header>
+
+                    <p class="estudar-janela__vazio" th:if="${plano.hoje().isEmpty() and sugestoes.isEmpty()}">
+                        Nada urgente por agora. Aproveite para revisar com os cartões de estudo.
+                    </p>
+
+                    <section th:unless="${plano.hoje().isEmpty()}">
+                        <h3>Seu plano de hoje</h3>
+                        <ul class="estudar-janela__lista">
+                            <li th:each="i : ${plano.hoje()}" th:classappend="${i.concluida()} ? 'estudar-janela__feito'">
+                                <div class="estudar-janela__item">
+                                    <form method="post" th:action="@{/planejamento/atividades/{id}/concluir(id=${i.id()})}" data-marcar>
+                                        <input type="hidden" name="feita" th:value="${!i.concluida()}">
+                                        <button type="submit" class="estudar-janela__bolinha"
+                                                th:aria-label="${'Marcar como feita: ' + i.titulo()}"
+                                                th:aria-pressed="${i.concluida()}">
+                                            <i class="bi" th:classappend="${i.concluida()} ? 'bi-check-circle-fill' : 'bi-circle'" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                    <span class="estudar-janela__texto">
+                                        <b th:text="${i.titulo()}">Revisar capítulo 2</b>
+                                        <small th:if="${!i.detalhe().isEmpty()}" th:text="${i.detalhe()}">19:00 · Cálculo I</small>
+                                    </span>
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section th:unless="${sugestoes.isEmpty()}">
+                        <h3>Matérias que pedem atenção</h3>
+                        <ul class="estudar-janela__lista">
+                            <li th:each="s, pos : ${sugestoes}" th:classappend="${s.classeDaCor()}">
+                                <a class="estudar-janela__materia" th:href="@{/disciplinas/{id}(id=${s.disciplinaId})}">
+                                    <span class="estudar-janela__ordem" th:text="${pos.count}">1</span>
+                                    <span class="estudar-janela__texto">
+                                        <b th:text="${s.disciplina}">Cálculo I</b>
+                                        <small th:text="${s.motivosTexto()}">Prova em 3 dias</small>
+                                    </span>
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <details class="estudar-janela__atraso" th:unless="${plano.paraTras().isEmpty()}">
+                        <summary>
+                            <i class="bi bi-clock-history" aria-hidden="true"></i>
+                            <span th:text="${'Ficou para trás (' + #lists.size(plano.paraTras()) + ')'}">Ficou para trás (3)</span>
+                            <i class="bi bi-chevron-down estudar-janela__seta" aria-hidden="true"></i>
+                        </summary>
+                        <ul>
+                            <li th:each="i : ${plano.paraTras()}">
+                                <a th:href="@{${i.endereco()}}">
+                                    <span th:text="${i.titulo()}">Lista de exercícios</span>
+                                    <small th:text="${i.diaTexto()}">10/12</small>
+                                </a>
+                            </li>
+                        </ul>
+                    </details>
+                </div>
+            </dialog>
+
+            <!-- RESUMO -->
+            <section class="summary-grid">
+
+                <article class="summary-card">
+
+                    <div class="summary-icon icon-tasks">
+                        <i class="bi bi-check2-square"></i>
+                    </div>
+
+                    <div class="summary-info">
+
+                        <span>
+                            Tarefas pendentes
+                        </span>
+
+                        <strong
+                                th:text="${resumo.tarefasPendentes}"
+                        >
+                            0
+                        </strong>
+
+                        <small>
+                            para organizar
+                        </small>
+
+                    </div>
+
+                </article>
+
+
+                <article class="summary-card">
+
+                    <div class="summary-icon icon-done">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+
+                    <div class="summary-info">
+
+                        <span>
+                            Tarefas concluídas
+                        </span>
+
+                        <strong
+                                th:text="${resumo.tarefasConcluidas}"
+                        >
+                            0
+                        </strong>
+
+                        <small>
+                            já finalizadas
+                        </small>
+
+                    </div>
+
+                </article>
+
+
+                <article class="summary-card">
+
+                    <div class="summary-icon icon-events">
+                        <i class="bi bi-calendar-event-fill"></i>
+                    </div>
+
+                    <div class="summary-info">
+
+                        <span>
+                            Eventos da semana
+                        </span>
+
+                        <strong
+                                th:text="${#lists.size(resumo.eventosDaSemana)}"
+                        >
+                            0
+                        </strong>
+
+                        <small>
+                            no planejamento
+                        </small>
+
+                    </div>
+
+                </article>
+
+
+                <article class="summary-card">
+
+                    <div class="summary-icon icon-notes">
+                        <i class="bi bi-journal-text"></i>
+                    </div>
+
+                    <div class="summary-info">
+
+                        <span>
+                            Anotações recentes
+                        </span>
+
+                        <strong
+                                th:text="${#lists.size(resumo.ultimasAnotacoes)}"
+                        >
+                            0
+                        </strong>
+
+                        <small>
+                            conteúdos salvos
+                        </small>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <!-- CALENDÁRIO + TAREFAS -->
+            <section class="dashboard-grid grid-main">
+
+                <!-- CALENDÁRIO -->
+                <article class="panel calendar-panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <span class="panel-kicker">
+                                PLANEJAMENTO
+                            </span>
+
+                            <h2>
+                                Meu calendário
+                            </h2>
+
+                        </div>
+
+                        <a
+                                href="/planejamento"
+                                class="panel-link"
+                        >
+                            Ver planejamento
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+
+                    <div class="calendar-toolbar">
+
+                        <!-- MÊS ANTERIOR -->
+                        <a
+                                class="calendar-arrow"
+                                th:href="@{/dashboard(
+                                        mes=${mesAnterior},
+                                        ano=${anoMesAnterior}
+                                )}"
+                                aria-label="Mês anterior"
+                        >
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+
+
+                        <strong
+                                th:text="${mesCalendario}"
+                        >
+                            Agosto 2026
+                        </strong>
+
+
+                        <!-- PRÓXIMO MÊS -->
+                        <a
+                                class="calendar-arrow"
+                                th:href="@{/dashboard(
+                                        mes=${proximoMes},
+                                        ano=${anoProximoMes}
+                                )}"
+                                aria-label="Próximo mês"
+                        >
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                    </div>
+
+
+                    <div class="calendar-weekdays">
+
+                        <span>DOM</span>
+                        <span>SEG</span>
+                        <span>TER</span>
+                        <span>QUA</span>
+                        <span>QUI</span>
+                        <span>SEX</span>
+                        <span>SÁB</span>
+
+                    </div>
+
+
+                    <div class="calendar-days">
+
+                        <span
+                                th:each="dia : ${diasCalendario}"
+                                th:text="${dia != null ? dia : ''}"
+                                th:class="${dia != null && diaAtual != null && dia.equals(diaAtual)}
+                                ? 'calendar-day active'
+                                : 'calendar-day'"
+                        >
+                            1
+                        </span>
+
+                    </div>
+
+                </article>
+
+
+                <!-- TAREFAS -->
+                <article class="panel tasks-panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <span class="panel-kicker">
+                                PRÓXIMOS PRAZOS
+                            </span>
+
+                            <h2>
+                                Minhas tarefas
+                            </h2>
+
+                        </div>
+
+                        <a
+                                href="/tarefas"
+                                class="panel-link"
+                        >
+                            Ver todas
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+
+                    <div
+                            class="task-list"
+                            th:if="${!#lists.isEmpty(resumo.proximasTarefas)}"
+                    >
+
+                        <a
+                                th:each="tarefa : ${resumo.proximasTarefas}"
+                                href="/tarefas"
+                                class="task-item"
+                        >
+
+                            <div class="task-check">
+                                <i class="bi bi-circle"></i>
+                            </div>
+
+
+                            <div class="task-main">
+
+                                <strong
+                                        th:text="${tarefa.titulo}"
+                                >
+                                    Tarefa acadêmica
+                                </strong>
+
+                                <span
+                                        th:text="${tarefa.dataEntrega != null
+                                        ? 'Entrega em '
+                                        + #temporals.format(
+                                                tarefa.dataEntrega,
+                                                'dd/MM'
+                                        )
+                                        : 'Sem data'}"
+                                >
+                                    Entrega em 10/08
+                                </span>
+
+                            </div>
+
+
+                            <span
+                                    class="priority-badge"
+                                    th:text="${tarefa.prioridade.name() == 'ALTA' ? 'Alta'
+                                        : (tarefa.prioridade.name() == 'MEDIA' ? 'Média' : 'Baixa')}"
+                            >
+                                Média
+                            </span>
+
+                        </a>
+
+                    </div>
+
+
+                    <div
+                            class="empty-state"
+                            th:if="${#lists.isEmpty(resumo.proximasTarefas)}"
+                    >
+
+                        <div class="empty-icon">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
+
+                        <strong>
+                            Tudo em dia!
+                        </strong>
+
+                        <span>
+                            Você não possui próximas tarefas cadastradas.
+                        </span>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <!-- METAS: só para olhar; somar e editar ficam na tela de Metas -->
+            <!-- AULAS DE HOJE (Grade de aulas) -->
+            <section class="dashboard-grid">
+
+                <article class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <span class="panel-kicker">HOJE</span>
+                            <h2>Aulas de hoje</h2>
+                        </div>
+
+                        <a href="/grade" class="panel-link">
+                            Ver grade
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+                    <ul class="painel-aulas" th:if="${!aulasDeHoje.isEmpty()}">
+                        <li th:each="a : ${aulasDeHoje}" th:classappend="${a.classeDaCor()}">
+                            <b th:text="${a.horario()}">19:00–20:40</b>
+                            <span th:text="${a.disciplina}">Cálculo I</span>
+                            <small th:if="${a.sala != null}" th:text="${a.sala}">Sala 4</small>
+                        </li>
+                    </ul>
+
+                    <p class="painel-aulas__vazio" th:if="${aulasDeHoje.isEmpty()}">
+                        Nenhuma aula cadastrada para hoje.
+                    </p>
+
+                </article>
+
+            </section>
+
+
+            <section class="dashboard-grid">
+
+                <article class="panel metas-panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <span class="panel-kicker">OBJETIVOS</span>
+                            <h2>Minhas metas</h2>
+                        </div>
+
+                        <a href="/metas" class="panel-link">
+                            Ver todas
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+                    <ul class="painel-metas" th:if="${!metas.itens().isEmpty()}">
+                        <li th:each="m : ${metas.itens()}"
+                            th:classappend="${m.atrasada()} ? 'painel-meta--atrasada'">
+                            <div class="painel-meta__topo">
+                                <strong th:text="${m.nome()}">Cálculo I</strong>
+                                <span th:text="${m.falta()}">faltam 2h</span>
+                            </div>
+                            <div class="painel-meta__trilho">
+                                <div class="painel-meta__barra" th:style="'width:' + ${m.percentual()} + '%'"></div>
+                            </div>
+                            <small th:text="${m.detalhe()}">3h de 5h nesta semana</small>
+                        </li>
+                    </ul>
+
+                    <div class="empty-state compact" th:if="${!metas.temMeta()}">
+                        <div class="empty-icon"><i class="bi bi-bullseye"></i></div>
+                        <strong>Nenhuma meta ainda</strong>
+                        <span>Defina quanto quer estudar ou fazer.</span>
+                        <a class="btn-outline" href="/metas">Criar meta</a>
+                    </div>
+
+                    <div class="empty-state compact" th:if="${metas.temMeta() and metas.itens().isEmpty()}">
+                        <div class="empty-icon"><i class="bi bi-trophy"></i></div>
+                        <strong>Metas em dia!</strong>
+                        <span>Você cumpriu todas as suas metas.</span>
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <!-- EVENTOS + PROGRESSO -->
+            <section class="dashboard-grid grid-secondary">
+
+                <!-- EVENTOS -->
+                <article class="panel events-panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <span class="panel-kicker">
+                                EVENTOS
+                            </span>
+
+                            <h2>
+                                Próximos eventos
+                            </h2>
+
+                        </div>
+
+                        <a
+                                href="/planejamento"
+                                class="panel-link"
+                        >
+                            Ver no planejamento
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+
+                    <div
+                            class="event-list"
+                            th:if="${!#lists.isEmpty(resumo.eventosDaSemana)}"
+                    >
+
+                        <div
+                                class="event-item"
+                                th:each="evento : ${resumo.eventosDaSemana}"
+                        >
+
+                            <div class="event-date">
+
+                                <strong
+                                        th:text="${evento.dataEvento != null
+                                        ? #temporals.format(
+                                                evento.dataEvento,
+                                                'dd'
+                                        )
+                                        : '--'}"
+                                >
+                                    12
+                                </strong>
+
+                                <span
+                                        th:text="${evento.dataEvento != null
+                                        ? #temporals.format(
+                                                evento.dataEvento,
+                                                'MMM'
+                                        )
+                                        : ''}"
+                                >
+                                    AGO
+                                </span>
+
+                            </div>
+
+
+                            <div class="event-info">
+
+                                <strong
+                                        th:text="${evento.titulo}"
+                                >
+                                    Evento acadêmico
+                                </strong>
+
+                                <span
+                                        th:text="${evento.dataEvento != null
+                                        ? #temporals.format(
+                                                evento.dataEvento,
+                                                'HH:mm'
+                                        )
+                                        : 'Horário não informado'}"
+                                >
+                                    08:00
+                                </span>
+
+                            </div>
+
+
+                            <span
+                                    class="event-category"
+                                    th:text="${evento.categoriaTexto()}"
+                            >
+                                Evento
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                            class="empty-state compact"
+                            th:if="${#lists.isEmpty(resumo.eventosDaSemana)}"
+                    >
+
+                        <div class="empty-icon">
+                            <i class="bi bi-calendar2-x"></i>
+                        </div>
+
+                        <strong>
+                            Nenhum evento próximo
+                        </strong>
+
+                        <span>
+                            Adicione provas ou compromissos no Planejamento.
+                        </span>
+
+                    </div>
+
+                </article>
+
+
+                <!-- PROGRESSO -->
+                <article class="panel progress-panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <span class="panel-kicker">
+                                DESEMPENHO
+                            </span>
+
+                            <h2>
+                                Conclusão das tarefas
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="progress-hero">
+
+                        <div
+                                class="progress-ring"
+                                th:with="
+                                total=${resumo.tarefasPendentes
+                                + resumo.tarefasConcluidas},
+                                percentual=${total > 0
+                                ? (resumo.tarefasConcluidas * 100 / total)
+                                : 0}"
+                        >
+
+                            <div class="ring-inner">
+
+                                <strong
+                                        th:text="${percentual + '%'}"
+                                >
+                                    0%
+                                </strong>
+
+                                <span>
+                                    concluído
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="progress-copy"
+                             th:with="total=${resumo.tarefasPendentes + resumo.tarefasConcluidas}">
+
+                            <strong th:text="${total == 0 ? 'Nenhuma tarefa ainda.'
+                                    : resumo.tarefasConcluidas == 0 ? 'Nenhuma tarefa concluída ainda.'
+                                    : resumo.tarefasPendentes == 0 ? 'Tudo concluído!'
+                                    : resumo.tarefasConcluidas + ' de ' + total + ' concluídas.'}">
+                                    Nenhuma tarefa ainda.
+                                </strong>
+
+                                <p th:text="${total == 0
+                                    ? 'Cadastre uma tarefa para acompanhar o andamento.'
+                                    : 'Conta as tarefas que você marcou como concluídas.'}">
+                                    Cadastre uma tarefa para acompanhar o andamento.
+                                </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="progress-stats">
+
+                        <div>
+
+                            <span class="stat-dot pending"></span>
+
+                            <span>
+                                Pendentes
+                            </span>
+
+                            <strong
+                                    th:text="${resumo.tarefasPendentes}"
+                            >
+                                0
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span class="stat-dot completed"></span>
+
+                            <span>
+                                Concluídas
+                            </span>
+
+                            <strong
+                                    th:text="${resumo.tarefasConcluidas}"
+                            >
+                                0
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <!-- ANOTAÇÕES + ACESSO RÁPIDO -->
+            <section class="dashboard-grid grid-tertiary">
+
+                <!-- ANOTAÇÕES -->
+                <article class="panel notes-panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <span class="panel-kicker">
+                                CONTEÚDO
+                            </span>
+
+                            <h2>
+                                Últimas anotações
+                            </h2>
+
+                        </div>
+
+                        <a
+                                href="/anotacoes"
+                                class="panel-link"
+                        >
+                            Ver anotações
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+
+                    <div
+                            class="notes-list"
+                            th:if="${!#lists.isEmpty(resumo.ultimasAnotacoes)}"
+                    >
+
+                        <a
+                                href="/anotacoes"
+                                class="note-card"
+                                th:each="anotacao : ${resumo.ultimasAnotacoes}"
+                        >
+
+                            <div class="note-icon">
+                                <i class="bi bi-sticky-fill"></i>
+                            </div>
+
+
+                            <div>
+
+                                <strong
+                                        th:text="${anotacao.titulo}"
+                                >
+                                    Resumo da disciplina
+                                </strong>
+
+                                <p
+                                        th:text="${anotacao.conteudo}"
+                                >
+                                    Conteúdo da anotação...
+                                </p>
+
+                            </div>
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                    </div>
+
+
+                    <div
+                            class="empty-state compact"
+                            th:if="${#lists.isEmpty(resumo.ultimasAnotacoes)}"
+                    >
+
+                        <div class="empty-icon">
+                            <i class="bi bi-journal-plus"></i>
+                        </div>
+
+                        <strong>
+                            Nenhuma anotação recente
+                        </strong>
+
+                        <span>
+                            Comece a registrar seus conteúdos de estudo.
+                        </span>
+
+                    </div>
+
+                </article>
+
+
+                <!-- ACESSO RÁPIDO -->
+                <article class="panel quick-panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <span class="panel-kicker">
+                                ACESSO RÁPIDO
+                            </span>
+
+                            <h2>
+                                Continue seus estudos
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="quick-grid">
+
+                        <a
+                                href="/disciplinas"
+                                class="quick-card"
+                        >
+
+                            <span class="quick-card-icon">
+                                <i class="bi bi-book"></i>
+                            </span>
+
+                            <strong>
+                                Disciplinas
+                            </strong>
+
+                            <small>
+                                Organize suas matérias
+                            </small>
+
+                        </a>
+
+
+                        <a
+                                href="/tarefas"
+                                class="quick-card"
+                        >
+
+                            <span class="quick-card-icon">
+                                <i class="bi bi-list-check"></i>
+                            </span>
+
+                            <strong>
+                                Tarefas
+                            </strong>
+
+                            <small>
+                                Acompanhe seus prazos
+                            </small>
+
+                        </a>
+
+
+                        <a
+                                href="/anotacoes"
+                                class="quick-card"
+                        >
+
+                            <span class="quick-card-icon">
+                                <i class="bi bi-pencil-square"></i>
+                            </span>
+
+                            <strong>
+                                Anotações
+                            </strong>
+
+                            <small>
+                                Revise seus conteúdos
+                            </small>
+
+                        </a>
+
+
+                        <a
+                                href="/planejamento"
+                                class="quick-card"
+                        >
+
+                            <span class="quick-card-icon">
+                                <i class="bi bi-calendar-week"></i>
+                            </span>
+
+                            <strong>
+                                Planejamento
+                            </strong>
+
+                            <small>
+                                Sua semana e seus eventos
+                            </small>
+
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <footer class="dashboard-footer">
+
+                <span>
+                    EduPlanner · Seu espaço para organizar a vida acadêmica.
+                </span>
+
+                <span>
+                    Feito para estudar com mais leveza. ♡
+                </span>
+
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/dashboard.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+
+<script th:src="@{/js/estudar-hoje.js}" defer></script>
+</body>
+
+</html>

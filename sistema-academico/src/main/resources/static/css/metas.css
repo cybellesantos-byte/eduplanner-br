@@ -1,0 +1,72 @@
+/* Tela Metas: metas de tempo (medidas pelo cronômetro) e metas de quantidade (a pessoa soma). */
+
+/* Cada meta é um cartão; em tela larga ficam várias por linha, no celular uma embaixo da outra. */
+.meta-tempo-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
+}
+
+.meta-tempo {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--app-linha);
+    border-radius: 14px;
+    background: var(--superficie);
+}
+
+.meta-tempo__texto {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.meta-tempo__texto b {
+    color: var(--app-texto);
+    overflow-wrap: anywhere;
+}
+
+.meta-tempo__texto > span {
+    color: var(--app-texto-suave);
+    font-size: 14px;
+}
+
+.meta-tempo__acoes {
+    display: flex;
+    gap: 4px;
+}
+
+.meta-tempo--cumprida .progress-fill {
+    background: light-dark(#67806f, oklch(0.80 0.07 155));
+}
+
+.meta-soma {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.meta-soma form {
+    margin: 0;
+}
+
+.meta-soma__campo {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+}
+
+.meta-soma__campo input {
+    width: 110px;
+    min-width: 0;
+}

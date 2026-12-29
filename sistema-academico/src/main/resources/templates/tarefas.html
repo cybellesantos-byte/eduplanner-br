@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Tarefas - EduPlanner</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('tarefas')}"></aside>
+
+
+    <!-- CONTEÚDO -->
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+
+        <div class="page-content">
+
+            <!-- CABEÇALHO -->
+            <div class="page-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        ENTREGAS E PRAZOS
+                    </span>
+
+                    <h1>
+                        Minhas tarefas
+                    </h1>
+
+                    <p>
+                        Tenha clareza sobre o que precisa ser feito e quando.
+                    </p>
+
+                </div>
+
+            </div>
+            <!-- MENSAGEM DE ERRO -->
+            <div
+                    class="card section-card mensagem-erro"
+                    th:if="${erroTarefa != null}"
+            >
+                <strong>
+                    Não foi possível concluir a ação.
+                </strong>
+
+                <p class="mensagem-texto"
+                        th:text="${erroTarefa}"
+                >
+                    Erro de validação.
+                </p>
+            </div>
+
+
+            <!-- MENSAGEM DE SUCESSO -->
+            <div
+                    class="card section-card mensagem-sucesso"
+                    th:if="${mensagemSucessoTarefa != null}"
+            >
+                <strong
+                        th:text="${mensagemSucessoTarefa}"
+                >
+                    Tarefa cadastrada com sucesso.
+                </strong>
+            </div>
+
+
+            <!-- CARDS -->
+            <div class="grid grid-4">
+
+                <div class="card stat">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-list-check"></i>
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Total
+                        </small>
+
+                        <strong th:text="${totalTarefas}">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card stat">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Pendentes
+                        </small>
+
+                        <strong th:text="${tarefasPendentes}">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card stat">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Concluídas
+                        </small>
+
+                        <strong th:text="${tarefasConcluidas}">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card stat">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-exclamation-circle"></i>
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Alta prioridade
+                        </small>
+
+                        <strong th:text="${tarefasAltaPrioridade}">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FORMULÁRIO -->
+            <section class="card section-card">
+
+                <div class="card-head card-head--solo">
+
+                    <div>
+
+                        <h2>
+                            Nova tarefa
+                        </h2>
+
+                        <span>
+                            Clique para adicionar uma tarefa
+                        </span>
+
+                    </div>
+
+                    <button
+                            type="button"
+                            class="btn-main"
+                            data-editar="janelaEditarTarefa"
+                            data-acao="/tarefas"
+                            data-janela-titulo="Nova tarefa"
+                            data-janela-botao="Criar tarefa"
+                    >
+                        <i class="bi bi-plus-lg"></i>
+                        Nova tarefa
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- LISTAGEM -->
+            <section class="card section-card">
+
+                <div class="card-head">
+
+                    <div>
+
+                        <h2>
+                            Lista de tarefas
+                        </h2>
+
+                        <span>
+                            Suas tarefas cadastradas
+                        </span>
+
+                    </div>
+
+
+                    <!-- ORDENAÇÃO SEM JAVASCRIPT -->
+                    <form
+                            method="get"
+                            action="/tarefas"
+                    >
+
+                        <select
+                                name="ordenacao"
+                                class="btn-outline"
+                        >
+
+                            <option value="">
+                                Ordenação padrão
+                            </option>
+
+                            <option value="data">
+                                Data
+                            </option>
+
+                            <option value="prioridade">
+                                Prioridade
+                            </option>
+
+                            <option value="status">
+                                Status
+                            </option>
+
+                        </select>
+
+                        <button
+                                type="submit"
+                                class="btn-outline"
+                        >
+                            Ordenar
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- SEM TAREFAS -->
+                <div
+                        class="empty"
+                        th:if="${#lists.isEmpty(tarefas)}"
+                >
+                    Nenhuma tarefa cadastrada.
+                </div>
+
+
+                <!-- TABELA -->
+                <div
+                        class="table-wrap"
+                        th:unless="${#lists.isEmpty(tarefas)}"
+                >
+
+                    <table class="data-table data-table--cartoes">
+
+                        <thead>
+
+                        <tr>
+
+                            <th>
+                                TAREFA
+                            </th>
+
+                            <th>
+                                ENTREGA
+                            </th>
+
+                            <th>
+                                PRIORIDADE
+                            </th>
+
+                            <th>
+                                STATUS
+                            </th>
+
+                            <th>
+                                AÇÕES
+                            </th>
+
+                        </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                        <tr
+                                th:each="tarefa : ${tarefas}"
+                        >
+
+                            <td data-label="Tarefa">
+
+                                <b th:text="${tarefa.titulo}">
+                                    Tarefa
+                                </b>
+
+                                <small
+                                        th:if="${tarefa.descricao != null}"
+                                        th:text="${tarefa.descricao}"
+                                        style="display:block;color:#a0929d"
+                                >
+                                    Descrição
+                                </small>
+
+                                <!-- Já existe uma atividade pendente no Planejamento para esta tarefa -->
+                                <span
+                                        class="badge"
+                                        th:if="${planejadas.get(tarefa.id) != null}"
+                                        th:text="${'Planejada para ' + #temporals.format(planejadas.get(tarefa.id), 'dd/MM')}"
+                                >
+                                    Planejada para 18/11
+                                </span>
+
+                            </td>
+
+
+                            <td data-label="Entrega"
+                                    th:text="${#temporals.format(tarefa.dataEntrega, 'dd/MM/yyyy')}"
+                            >
+                                01/01/2026
+                            </td>
+
+
+                            <td data-label="Prioridade">
+
+                                <span
+                                        class="badge red"
+                                        th:if="${tarefa.prioridade.name() == 'ALTA'}"
+                                >
+                                    Alta
+                                </span>
+
+
+                                <span
+                                        class="badge"
+                                        th:if="${tarefa.prioridade.name() == 'MEDIA'}"
+                                >
+                                    Média
+                                </span>
+
+
+                                <span
+                                        class="badge green"
+                                        th:if="${tarefa.prioridade.name() == 'BAIXA'}"
+                                >
+                                    Baixa
+                                </span>
+
+                            </td>
+
+
+                            <td data-label="Status">
+
+                                <span
+                                        class="badge green"
+                                        th:if="${tarefa.status.name() == 'CONCLUIDA'}"
+                                >
+                                    Concluída
+                                </span>
+
+
+                                <span
+                                        class="badge"
+                                        th:if="${tarefa.status.name() == 'PENDENTE'}"
+                                >
+                                    Pendente
+                                </span>
+
+
+                                <span
+                                        class="badge"
+                                        th:if="${tarefa.status.name() == 'EM_ANDAMENTO'}"
+                                >
+                                    Em andamento
+                                </span>
+
+
+                                <span
+                                        class="badge red"
+                                        th:if="${tarefa.status.name() == 'ATRASADA'}"
+                                >
+                                    Atrasada
+                                </span>
+
+                            </td>
+
+
+                            <td class="actions">
+
+                                <!-- Planejar: cria uma atividade no Planejamento, ligada a esta tarefa -->
+                                <button
+                                        type="button"
+                                        class="action-btn"
+                                        title="Planejar esta tarefa"
+                                        aria-label="Planejar esta tarefa"
+                                        th:if="${tarefa.status.name() != 'CONCLUIDA'}"
+                                        data-editar="janelaPlanejarTarefa"
+                                        data-acao="/planejamento/atividades"
+                                        data-janela-titulo="Planejar tarefa"
+                                        data-janela-botao="Planejar"
+                                        th:attr="data-campo-titulo=${tarefa.titulo},
+                                                 data-campo-tarefa-id=${tarefa.id},
+                                                 data-campo-disciplina-id=${tarefa.disciplinaId},
+                                                 data-campo-dia=${hoje}"
+                                >
+                                    <i class="bi bi-calendar-plus"></i>
+                                </button>
+
+                                <button
+                                        type="button"
+                                        class="action-btn"
+                                        title="Editar tarefa"
+                                        aria-label="Editar tarefa"
+                                        data-editar="janelaEditarTarefa"
+                                        th:attr="data-acao=@{/tarefas/{id}/editar(id=${tarefa.id})},
+                                                 data-campo-titulo=${tarefa.titulo},
+                                                 data-campo-descricao=${tarefa.descricao},
+                                                 data-campo-data-entrega=${tarefa.dataEntrega},
+                                                 data-campo-prioridade=${tarefa.prioridade.name()},
+                                                 data-campo-status=${tarefa.status.name() == 'ATRASADA' ? 'PENDENTE' : tarefa.status.name()},
+                                                 data-campo-disciplina-id=${tarefa.disciplinaId}"
+                                >
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+
+                                <form
+                                        method="post"
+                                        th:action="@{/tarefas/{id}/status(id=${tarefa.id})}"
+                                >
+
+                                    <input
+                                            type="hidden"
+                                            name="status"
+                                            th:value="${tarefa.status.name() == 'CONCLUIDA' ? 'PENDENTE' : 'CONCLUIDA'}"
+                                    >
+
+                                    <button
+                                            type="submit"
+                                            class="action-btn"
+                                            th:title="${tarefa.status.name() == 'CONCLUIDA' ? 'Reabrir tarefa' : 'Concluir tarefa'}"
+                                            th:aria-label="${tarefa.status.name() == 'CONCLUIDA' ? 'Reabrir tarefa' : 'Concluir tarefa'}"
+                                    >
+
+                                        <i
+                                                class="bi"
+                                                th:classappend="${tarefa.status.name() == 'CONCLUIDA' ? 'bi-arrow-counterclockwise' : 'bi-check2-circle'}"
+                                        ></i>
+
+                                    </button>
+
+                                </form>
+
+                                <form
+                                        method="post"
+                                        th:action="@{/tarefas/{id}/excluir(id=${tarefa.id})}"
+                                        th:attr="data-confirmar=${'Excluir a tarefa “' + tarefa.titulo + '”? Isso não pode ser desfeito.'}"
+                                >
+
+                                    <button
+                                            type="submit"
+                                            class="action-btn"
+                                            title="Excluir tarefa"
+                                    >
+
+                                        <i class="bi bi-trash3"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <div class="mostrar-mais" th:if="${tarefasOcultas > 0}">
+                        <p th:text="|Mostrando ${#lists.size(tarefas)} de ${#lists.size(tarefas) + tarefasOcultas}.|">Mostrando 50 de 120.</p>
+                        <a class="btn-outline"
+                           th:href="@{/tarefas(ordenacao=${ordenacao},limite=${limite + passo})}">Mostrar mais</a>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- JANELA DE EDIÇÃO: os campos são preenchidos pelo janelas.js a partir do botão Editar da linha -->
+<dialog class="janela janela--form"
+        id="janelaEditarTarefa"
+        aria-labelledby="tituloEditarTarefa">
+
+    <form method="post"
+          action="/tarefas"
+          class="janela__corpo">
+
+        <h2 class="janela__titulo" id="tituloEditarTarefa">Editar tarefa</h2>
+
+        <div class="form-grid">
+
+            <div class="field full">
+                <label for="editTitulo">Título</label>
+                <input id="editTitulo" name="titulo" type="text" required maxlength="120">
+            </div>
+
+            <div class="field">
+                <label for="editDataEntrega">Data de entrega</label>
+                <input id="editDataEntrega" name="dataEntrega" type="date" required>
+            </div>
+
+            <div class="field">
+                <label for="editPrioridade">Prioridade</label>
+                <select id="editPrioridade" name="prioridade" required>
+                    <option value="BAIXA">Baixa</option>
+                    <option value="MEDIA" selected>Média</option>
+                    <option value="ALTA">Alta</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="editStatus">Status</label>
+                <select id="editStatus" name="status">
+                    <option value="PENDENTE">Pendente</option>
+                    <option value="EM_ANDAMENTO">Em andamento</option>
+                    <option value="CONCLUIDA">Concluída</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="editDisciplinaId">Disciplina</label>
+                <select id="editDisciplinaId" name="disciplinaId">
+                    <option value="">Nenhuma disciplina</option>
+                    <option th:each="disciplina : ${disciplinas}"
+                            th:value="${disciplina.id}"
+                            th:text="${disciplina.nome}">Disciplina</option>
+                </select>
+            </div>
+
+            <div class="field full">
+                <label for="editDescricao">Descrição</label>
+                <textarea id="editDescricao" name="descricao" maxlength="1000"></textarea>
+            </div>
+
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-check-lg"></i>
+                <span data-rotulo-salvar>Salvar alterações</span>
+            </button>
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<!-- JANELA DE PLANEJAR: cria uma atividade no Planejamento, ligada à tarefa (a tarefa continua com o mesmo prazo) -->
+<dialog class="janela janela--form"
+        id="janelaPlanejarTarefa"
+        aria-labelledby="tituloPlanejarTarefa">
+
+    <form method="post"
+          action="/planejamento/atividades"
+          class="janela__corpo" data-recarregar>
+
+        <h2 class="janela__titulo" id="tituloPlanejarTarefa">Planejar tarefa</h2>
+
+        <p class="texto-apoio">
+            Cria uma atividade no seu Planejamento, ligada a esta tarefa. A tarefa continua com o mesmo prazo
+            de entrega. Dá para planejar a mesma tarefa em mais de um dia.
+        </p>
+
+        <input type="hidden" name="tarefaId">
+        <input type="hidden" name="disciplinaId">
+
+        <div class="form-grid">
+
+            <div class="field full">
+                <label for="planTitulo">O que você vai fazer</label>
+                <input id="planTitulo" name="titulo" type="text" required maxlength="120">
+            </div>
+
+            <div class="field">
+                <label for="planDia">Dia</label>
+                <input id="planDia" name="dia" type="date" required th:min="${hoje}">
+            </div>
+
+            <div class="field">
+                <label for="planHora">Horário (opcional)</label>
+                <input id="planHora" name="horaInicio" type="time">
+            </div>
+
+            <div class="field">
+                <label for="planDuracao">Duração em minutos (opcional)</label>
+                <input id="planDuracao" name="duracaoMin" type="number" min="1" max="1440" step="1"
+                       inputmode="numeric" placeholder="ex.: 60">
+            </div>
+
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-calendar-plus"></i>
+                <span data-rotulo-salvar>Planejar</span>
+            </button>
+        </div>
+
+    </form>
+
+</dialog>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/manter-posicao.js}" defer></script>
+<script th:src="@{/js/sem-recarregar.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/janelas.js}" defer></script>
+
+</body>
+
+</html>

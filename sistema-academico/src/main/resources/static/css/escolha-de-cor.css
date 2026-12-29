@@ -1,0 +1,180 @@
+/*
+  SELETOR DE COR DO SISTEMA (usado no cadastro e em Configurações).
+
+  Cada bolinha mostra a cor do SEU tema, mesmo com a tela inteira em outra cor. Por
+  isso a cor é calculada aqui, na própria bolinha, com os números do tema (as
+  variáveis --tema-*-matiz e --tema-*-croma-marca do tokens.css). A conta é a mesma
+  que o tokens.css usa para a cor primária.
+
+  O texto e o contorno usam currentColor: o seletor se adapta ao fundo claro das
+  Configurações e ao fundo escuro do cadastro.
+*/
+.escolha-de-cor {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.escolha-de-cor__titulo {
+    float: none;
+    width: auto;
+    padding: 0;
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.escolha-de-cor__opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+.escolha-de-cor__opcao {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 62px;
+    cursor: pointer;
+    font-size: 0.75rem;
+}
+
+/* O botão de rádio some da vista, mas continua existindo para o teclado e para leitores de tela. */
+.escolha-de-cor__opcao input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.escolha-de-cor__amostra {
+    --m: 333;
+    --c: 1;
+    display: block;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: oklch(0.4704 calc(0.0429 * var(--c)) calc(var(--m) - 9.7));
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+    outline: 0 solid currentColor;
+    outline-offset: 3px;
+    transition: transform 0.15s ease, outline-width 0.15s ease;
+}
+
+.escolha-de-cor__amostra[data-cor="ameixa"] {
+    --m: var(--tema-ameixa-matiz);
+    --c: var(--tema-ameixa-croma-marca);
+}
+
+.escolha-de-cor__amostra[data-cor="azul"] {
+    --m: var(--tema-azul-matiz);
+    --c: var(--tema-azul-croma-marca);
+}
+
+.escolha-de-cor__amostra[data-cor="verde-azulado"] {
+    --m: var(--tema-verde-azulado-matiz);
+    --c: var(--tema-verde-azulado-croma-marca);
+}
+
+.escolha-de-cor__amostra[data-cor="terracota"] {
+    --m: var(--tema-terracota-matiz);
+    --c: var(--tema-terracota-croma-marca);
+}
+
+.escolha-de-cor__amostra[data-cor="verde-musgo"] {
+    --m: var(--tema-verde-musgo-matiz);
+    --c: var(--tema-verde-musgo-croma-marca);
+}
+
+.escolha-de-cor__amostra[data-cor="rosa"] {
+    --m: var(--tema-rosa-matiz);
+    --c: var(--tema-rosa-croma-marca);
+}
+
+.escolha-de-cor__opcao:hover .escolha-de-cor__amostra {
+    transform: scale(1.08);
+}
+
+/* A cor escolhida ganha um contorno. */
+.escolha-de-cor__opcao input:checked + .escolha-de-cor__amostra {
+    outline-width: 3px;
+}
+
+.escolha-de-cor__opcao input:checked ~ .escolha-de-cor__nome {
+    font-weight: 700;
+}
+
+/* Quem navega pelo teclado enxerga onde está. */
+.escolha-de-cor__opcao input:focus-visible + .escolha-de-cor__amostra {
+    outline-width: 3px;
+    outline-style: dashed;
+}
+
+/* Na tela de Configurações: a linha do seletor ocupa a largura toda, em coluna. */
+.setting-row--coluna {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+}
+
+.escolha-de-cor__acoes {
+    margin-top: 14px;
+}
+/* ------------------------------------------------------------------
+   SELETOR DO MODO CLARO/ESCURO (Configurações): três opções em "pílulas".
+   ------------------------------------------------------------------ */
+.escolha-de-modo {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.escolha-de-modo__opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.escolha-de-modo__opcao {
+    position: relative;
+    cursor: pointer;
+}
+
+.escolha-de-modo__opcao input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.escolha-de-modo__rotulo {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--superficie);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.escolha-de-modo__opcao:hover .escolha-de-modo__rotulo {
+    border-color: var(--p);
+}
+
+.escolha-de-modo__opcao input:checked + .escolha-de-modo__rotulo {
+    background: var(--p);
+    border-color: var(--p);
+    color: white;
+}
+
+.escolha-de-modo__opcao input:focus-visible + .escolha-de-modo__rotulo {
+    outline: 3px dashed var(--p);
+    outline-offset: 3px;
+}

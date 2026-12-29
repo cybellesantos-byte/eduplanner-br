@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${titulo}">
+        Meu progresso - EduPlanner
+    </title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/tempo-de-estudo.css}"
+    >
+    <link rel="stylesheet" th:href="@{/css/metas.css}">
+    <link rel="stylesheet" th:href="@{/css/progresso-disciplinas.css}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('progresso')}"></aside>
+
+
+    <!-- CONTEÚDO -->
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+
+        <div class="page-content">
+
+            <!-- CABEÇALHO -->
+            <div class="page-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        ACOMPANHAMENTO
+                    </span>
+
+                    <h1>
+                        Meu progresso
+                    </h1>
+
+                    <p>
+                        Acompanhe sua evolução com base nas tarefas,
+                        metas, disciplinas e no tempo que você estuda.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- TEMPO DE ESTUDO: o que foi planejado contra o que o cronômetro mediu -->
+            <section class="estudo"
+                     id="tempo-de-estudo"
+                     aria-labelledby="estudoTitulo">
+
+                <header class="estudo__topo">
+
+                    <div>
+                        <h2 id="estudoTitulo">Tempo de estudo</h2>
+
+                        <p>O que você planejou estudar contra o que o cronômetro mediu.</p>
+                    </div>
+
+                    <div class="estudo__nav">
+
+                        <a class="btn-outline estudo__seta"
+                           th:href="${'/progresso?semana=' + estudo.semanaAnterior + '#tempo-de-estudo'}"
+                           aria-label="Semana anterior"
+                           title="Semana anterior">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+
+                        <strong class="estudo__titulo-semana"
+                                th:text="${estudo.titulo}">16 a 22 de novembro</strong>
+
+                        <a class="btn-outline estudo__seta"
+                           th:href="${'/progresso?semana=' + estudo.proximaSemana + '#tempo-de-estudo'}"
+                           aria-label="Próxima semana"
+                           title="Próxima semana">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                        <a class="btn-outline"
+                           th:unless="${estudo.estaSemana}"
+                           href="/progresso#tempo-de-estudo">
+                            Esta semana
+                        </a>
+
+                    </div>
+
+                </header>
+
+
+                <p class="estudo__aviso"
+                   th:if="${estudo.semDados}">
+                    Ainda não há planejamento nem estudo nesta semana.
+                    Planeje no <a href="/planejamento">Planejamento</a> e estude pelo
+                    <a href="/cronometro">Cronômetro</a>.
+                </p>
+
+
+                <!-- QUATRO CARTÕES DE RESUMO -->
+                <div class="estudo__resumo">
+
+                    <div class="estudo__cartao">
+                        <small>Planejado</small>
+                        <strong th:text="${estudo.planejadoTexto}">4h 10min</strong>
+                    </div>
+
+                    <div class="estudo__cartao">
+                        <small>Estudado</small>
+                        <strong th:text="${estudo.estudadoTexto}">25min</strong>
+                    </div>
+
+                    <div class="estudo__cartao">
+                        <small>Cumprido</small>
+                        <strong th:text="${estudo.cumpridoPct != null ? estudo.cumpridoPct + '%' : '—'}">10%</strong>
+
+                        <progress class="est-barra est-barra--estudado"
+                                  max="100"
+                                  th:value="${estudo.cumpridoBarra}"
+                                  value="0"
+                                  aria-label="Quanto do planejado foi cumprido"></progress>
+                    </div>
+
+                    <div class="estudo__cartao">
+                        <small>Constância</small>
+
+                        <strong>
+                            <span th:text="${estudo.diasEstudados}">1</span> de 7 dias
+                        </strong>
+
+                        <span class="estudo__bolinhas" aria-hidden="true">
+                            <span th:each="d : ${estudo.dias}"
+                                  th:classappend="${d.estudou} ? 'estudo__bolinha--feita'"
+                                  th:text="${d.inicial}"
+                                  th:attr="title=${d.detalhe}">S</span>
+                        </span>
+
+                        <small>
+                            Sequência atual:
+                            <b th:text="${estudo.sequenciaTexto}">4 dias</b>
+                        </small>
+                    </div>
+
+                </div>
+
+                <p class="estudo__nota"
+                   th:if="${!estudo.temPlanejamento and estudo.estudadoSeg >= 60}">
+                    Nenhuma atividade com duração foi planejada nesta semana, então não há o que comparar.
+                    Informe a duração ao planejar.
+                </p>
+
+
+                <div class="estudo__dupla">
+
+                    <!-- DIA A DIA: uma coluna por dia. A caixa tracejada é o planejado; a parte cheia, o estudado. -->
+                    <div class="card estudo__bloco">
+
+                        <h3>Dia a dia</h3>
+
+                        <p class="estudo__legenda">
+                            <span><i class="est-ponto est-ponto--planejado"></i> Planejado</span>
+                            <span><i class="est-ponto est-ponto--estudado"></i> Estudado</span>
+                        </p>
+
+                        <div class="est-grafico"
+                             role="group"
+                             aria-label="Tempo planejado e estudado em cada dia da semana">
+
+                            <div class="est-plot">
+
+                                <div class="est-regua"
+                                     th:each="m : ${estudo.escalaDosDias.marcas}"
+                                     th:style="'bottom:' + ${m.posicaoPct} + '%'">
+                                    <span th:text="${m.texto}">1h</span>
+                                </div>
+
+                                <div class="est-colunas">
+
+                                    <div class="est-coluna"
+                                         th:each="d : ${estudo.dias}"
+                                         th:classappend="${d.hoje} ? 'est-coluna--destaque'"
+                                         th:attr="title=${d.detalhe}">
+
+                                        <span class="est-caixa"
+                                              th:if="${d.planejadoMin > 0}"
+                                              th:style="'height:' + ${d.planejadoPct} + '%'"></span>
+
+                                        <span class="est-cheio"
+                                              th:if="${d.estudadoSeg >= 60}"
+                                              th:style="'height:' + ${d.estudadoPct} + '%'"></span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="est-rotulos">
+
+                                <div class="est-rotulo"
+                                     th:each="d : ${estudo.dias}"
+                                     th:classappend="${d.hoje} ? 'est-rotulo--destaque'">
+
+                                    <span class="est-rotulo__nome">
+                                        <b th:text="${d.nomeCurto}">SEG</b>
+                                        <span th:text="${d.diaDoMes}">16</span>
+                                    </span>
+
+                                    <strong th:text="${d.estudadoCompacto}">25min</strong>
+
+                                    <em th:if="${d.planejadoMin > 0}"
+                                        th:text="${'de ' + d.planejadoCompacto}">de 1h10</em>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- POR DISCIPLINA -->
+                    <div class="card estudo__bloco">
+
+                        <h3>Por disciplina</h3>
+
+                        <p class="estudo__vazio"
+                           th:if="${#lists.isEmpty(estudo.disciplinas)}">
+                            Nenhuma sessão de estudo encerrada nesta semana.
+                        </p>
+
+                        <div class="estudo__disciplina"
+                             th:each="x : ${estudo.disciplinas}">
+
+                            <div class="estudo__disciplina-linha">
+                                <span th:text="${x.nome}">Cálculo</span>
+                                <b th:text="${x.estudadoTexto}">3h</b>
+                            </div>
+
+                            <progress class="est-barra est-barra--media"
+                                      th:classappend="'est-cor-' + ${x.cor}"
+                                      max="100"
+                                      th:value="${x.percentual}"
+                                      value="0"
+                                      th:attr="aria-label=${x.nome + ': ' + x.estudadoTexto}"></progress>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ÚLTIMAS 8 SEMANAS -->
+                <div class="card estudo__bloco">
+
+                    <h3>Últimas 8 semanas</h3>
+
+                    <p class="estudo__legenda">
+                        <span><i class="est-ponto est-ponto--planejado"></i> Planejado</span>
+                        <span><i class="est-ponto est-ponto--estudado"></i> Estudado</span>
+                    </p>
+
+                    <div class="est-grafico est-grafico--semanas"
+                         role="group"
+                         aria-label="Tempo planejado e estudado em cada uma das últimas 8 semanas">
+
+                        <div class="est-plot">
+
+                            <div class="est-regua"
+                                 th:each="m : ${estudo.escalaDasSemanas.marcas}"
+                                 th:style="'bottom:' + ${m.posicaoPct} + '%'">
+                                <span th:text="${m.texto}">2h</span>
+                            </div>
+
+                            <div class="est-colunas">
+
+                                <div class="est-coluna"
+                                     th:each="s : ${estudo.ultimasSemanas}"
+                                     th:classappend="${s.selecionada} ? 'est-coluna--destaque'"
+                                     th:attr="title=${s.detalhe}">
+
+                                    <span class="est-caixa"
+                                          th:if="${s.planejadoMin > 0}"
+                                          th:style="'height:' + ${s.planejadoPct} + '%'"></span>
+
+                                    <span class="est-cheio"
+                                          th:if="${s.estudadoSeg >= 60}"
+                                          th:style="'height:' + ${s.estudadoPct} + '%'"></span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="est-rotulos">
+
+                            <a class="est-rotulo est-rotulo--link"
+                               th:each="s : ${estudo.ultimasSemanas}"
+                               th:classappend="${s.selecionada} ? 'est-rotulo--destaque'"
+                               th:href="${'/progresso?semana=' + s.inicio + '#tempo-de-estudo'}"
+                               th:attr="aria-label=${'Ver a ' + s.detalhe}">
+
+                                <span class="est-rotulo__nome">
+                                    <b th:text="${s.rotulo}">16/11</b>
+                                </span>
+
+                                <strong th:text="${s.estudadoCompacto}">3h</strong>
+
+                                <em th:if="${s.planejadoMin > 0}"
+                                    th:text="${'de ' + s.planejadoCompacto}">de 5h</em>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="estudo__nota">
+                    O planejado soma a duração das atividades (atividade sem duração não entra). O estudado conta só
+                    sessões do cronômetro já encerradas, no dia em que começaram. Pausas do Pomodoro não contam.
+                </p>
+
+            </section>
+
+
+            <!-- RESUMO -->
+            <div class="grid grid-4">
+
+                <article class="card stat">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Conclusão das tarefas
+                        </small>
+
+                        <strong>
+                            <span th:text="${progressoGeral}">
+                                0
+                            </span>%
+                        </strong>
+
+                    </div>
+
+                </article>
+
+
+                <article class="card stat">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-check2-all"></i>
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Tarefas concluídas
+                        </small>
+
+                        <strong th:text="${tarefasConcluidas}">
+                            0
+                        </strong>
+
+                    </div>
+
+                </article>
+
+
+                <article class="card stat">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Tarefas pendentes
+                        </small>
+
+                        <strong th:text="${tarefasPendentes}">
+                            0
+                        </strong>
+
+                    </div>
+
+                </article>
+
+
+                <article class="card stat">
+                    <div class="stat-icon">
+                        <i class="bi bi-stopwatch"></i>
+                    </div>
+                    <div>
+                        <small>Metas de tempo cumpridas</small>
+                        <strong th:text="${#lists.isEmpty(metasDeTempo) ? '—' : metasCumpridas + ' de ' + #lists.size(metasDeTempo)}">1 de 2</strong>
+                    </div>
+                </article>
+
+            </div>
+
+
+            <!-- METAS DE TEMPO: o estudado vem do Cronômetro -->
+            <section class="card section-card">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Metas de tempo desta semana</h2>
+                        <span>
+                            O tempo conta sozinho pelas sessões encerradas do Cronômetro.
+                            Para criar ou mudar uma meta, vá em <a href="/metas">Metas de estudo</a>.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="empty"
+                     th:if="${#lists.isEmpty(metasDeTempo)}">
+                    <i class="bi bi-stopwatch"></i>
+                    <b>Nenhuma meta de tempo ainda.</b>
+                    <span>Defina quantas horas por semana você quer estudar em <a href="/metas">Metas de estudo</a>.</span>
+                </div>
+
+                <ul class="meta-tempo-lista"
+                    th:unless="${#lists.isEmpty(metasDeTempo)}">
+
+                    <li class="meta-tempo"
+                        th:each="m : ${metasDeTempo}"
+                        th:classappend="${m.cumprida()} ? 'meta-tempo--cumprida'">
+
+                        <div class="meta-tempo__texto">
+
+                            <b th:text="${m.nome()}">Cálculo</b>
+
+                            <span>
+                                <strong th:text="${m.estudadoTexto()}">6h</strong>
+                                de
+                                <strong th:text="${m.metaTexto()}">10h</strong>
+                                ·
+                                <span th:text="${m.faltaTexto()}">faltam 4h</span>
+                            </span>
+
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     th:style="'width:' + ${m.percentual()} + '%'"></div>
+                            </div>
+
+                        </div>
+
+                    </li>
+
+                </ul>
+
+            </section>
+
+
+            <!-- METAS DE QUANTIDADE: o feito é somado pela pessoa na tela Metas -->
+            <section class="card section-card">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Metas de quantidade</h2>
+                        <span>
+                            <th:block th:unless="${#lists.isEmpty(metasDeQuantidade)}">
+                                <b th:text="${quantidadeCumpridas}">1</b> de
+                                <b th:text="${#lists.size(metasDeQuantidade)}">2</b> cumpridas.
+                            </th:block>
+                            Para somar o que você já fez, vá em <a href="/metas">Metas de estudo</a>.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="empty"
+                     th:if="${#lists.isEmpty(metasDeQuantidade)}">
+                    <i class="bi bi-bullseye"></i>
+                    <b>Nenhuma meta de quantidade ainda.</b>
+                    <span>Ex.: ler 100 páginas do livro. Crie em <a href="/metas">Metas de estudo</a>.</span>
+                </div>
+
+                <ul class="meta-tempo-lista"
+                    th:unless="${#lists.isEmpty(metasDeQuantidade)}">
+
+                    <li class="meta-tempo"
+                        th:each="q : ${metasDeQuantidade}"
+                        th:classappend="${q.cumprida()} ? 'meta-tempo--cumprida'">
+
+                        <div class="meta-tempo__texto">
+
+                            <b th:text="${q.titulo}">Ler o livro</b>
+
+                            <span>
+                                <strong th:text="${q.progressoTexto()}">20 de 100 páginas</strong>
+                                ·
+                                <span th:text="${q.faltaTexto()}">faltam 80</span>
+                                <th:block th:if="${q.prazo != null}">
+                                    · até <span th:text="${q.prazoTexto()}">10/12/2026</span>
+                                </th:block>
+                                <span class="badge red" th:if="${q.atrasada}">Atrasada</span>
+                            </span>
+
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     th:style="'width:' + ${q.percentual()} + '%'"></div>
+                            </div>
+
+                        </div>
+
+                    </li>
+
+                </ul>
+
+            </section>
+
+
+            <!-- DISCIPLINAS: média, frequência e o acompanhamento das faltas permitidas -->
+            <section class="card section-card">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Desempenho por disciplina</h2>
+                        <span>
+                            Média geral:
+                            <strong th:text="${mediaGeral != null ? mediaGeral : 'sem média'}">7.50</strong>
+                            · Frequência média:
+                            <strong th:text="${frequenciaMedia != null ? #numbers.formatDecimal(frequenciaMedia, 1, 1) + '%' : '—'}">90.0%</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="empty"
+                     th:if="${#lists.isEmpty(disciplinas)}">
+                    <i class="bi bi-book"></i>
+                    <b>Nenhuma disciplina cadastrada.</b>
+                    <span>Cadastre suas disciplinas em <a href="/disciplinas">Disciplinas</a>.</span>
+                </div>
+
+                <ul class="prog-disc"
+                    th:unless="${#lists.isEmpty(disciplinas)}">
+
+                    <li class="prog-disc__item"
+                        th:each="disciplina : ${disciplinas}">
+
+                        <div class="prog-disc__nome">
+                            <a th:href="@{/disciplinas/{id}(id=${disciplina.id})}"
+                               th:text="${disciplina.nome}">Disciplina</a>
+                            <span class="badge green"
+                                  th:if="${disciplina.status != null && disciplina.status.name() == 'CONCLUIDA'}">Concluída</span>
+                        </div>
+
+                        <div class="prog-disc__medida">
+                            <span>Média
+                                <strong th:text="${disciplina.media != null ? disciplina.mediaTexto() : 'sem média'}">8.5</strong>
+                            </span>
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     th:style="'width:' + ${disciplina.mediaPercentual()} + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="prog-disc__medida">
+                            <span>Frequência
+                                <strong th:text="${#numbers.formatDecimal(disciplina.percentualFrequencia, 1, 1) + '%'}">93,0%</strong>
+                            </span>
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     th:style="'width:' + ${disciplina.frequenciaPercentual()} + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="prog-disc__faltas">
+                            <span class="faltas__valor"
+                                  th:classappend="'faltas--' + ${disciplina.situacaoFaltas.classe()}">
+                                <b th:text="${disciplina.faltasPermitidas == null
+                                        ? (disciplina.faltas == 1 ? '1 falta' : disciplina.faltas + ' faltas')
+                                        : disciplina.faltas + ' de ' + disciplina.faltasPermitidas + ' faltas permitidas'}">2 de 7 faltas permitidas</b>
+                                <small class="faltas__situacao"
+                                       th:if="${disciplina.faltasPermitidas != null}"
+                                       th:text="${disciplina.situacaoTexto()}">restam 5</small>
+                            </span>
+                        </div>
+
+                    </li>
+
+                </ul>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/manter-posicao.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+
+</body>
+
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Cronômetro - EduPlanner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/appPages.css}">
+    <link rel="stylesheet" th:href="@{/css/cronometro.css}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('cronometro')}"></aside>
+
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+                    <span class="eyebrow">CRONÔMETRO</span>
+
+                    <h1>Hora de estudar</h1>
+                </div>
+
+            </div>
+
+
+            <div class="card section-card mensagem-erro"
+                 th:if="${erroCronometro != null}">
+                <strong th:text="${erroCronometro}">Erro de validação.</strong>
+            </div>
+
+            <div class="card section-card mensagem-sucesso"
+                 th:if="${avisoCronometro != null}"
+                 role="status">
+                <strong th:text="${avisoCronometro}">Sessão guardada: 25min de estudo.</strong>
+            </div>
+
+
+            <div class="crono-grade">
+
+                <!-- SEM CRONÔMETRO LIGADO: escolher o modo e começar -->
+                <section class="card crono-painel"
+                         th:if="${estado.ativa == null}">
+
+                    <h2>Começar a estudar</h2>
+
+                    <form method="post"
+                          action="/cronometro/iniciar"
+                          class="crono-form">
+
+                        <!-- Veio de "Começar a estudar" numa atividade do Planejamento -->
+                        <p class="crono-atividade"
+                           th:if="${paraEstudar != null}">
+                            <i class="bi bi-journal-check"></i>
+                            <span>Estudando: <strong th:text="${paraEstudar.titulo}">Estudar derivação</strong></span>
+                            <a href="/cronometro">estudar sem atividade</a>
+                        </p>
+
+                        <input type="hidden" name="atividadeId"
+                               th:if="${paraEstudar != null}"
+                               th:value="${paraEstudar.id}">
+
+                        <fieldset class="crono-modos">
+
+                            <legend>Como você quer contar o tempo?</legend>
+
+                            <div class="crono-modo">
+                                <input type="radio" name="modo" id="modoLivre" value="LIVRE"
+                                       th:checked="${paraEstudar == null or paraEstudar.regressivaSugeridaMin == null}">
+                                <label for="modoLivre">
+                                    <i class="bi bi-stopwatch"></i>
+                                    <strong>Livre</strong>
+                                    <small>Conta para cima, até você parar.</small>
+                                </label>
+                            </div>
+
+                            <div class="crono-modo">
+                                <input type="radio" name="modo" id="modoRegressiva" value="REGRESSIVA"
+                                       th:checked="${paraEstudar != null and paraEstudar.regressivaSugeridaMin != null}">
+                                <label for="modoRegressiva">
+                                    <i class="bi bi-hourglass-split"></i>
+                                    <strong>Regressiva</strong>
+                                    <small>Você escolhe o tempo e ela conta para baixo.</small>
+                                </label>
+                            </div>
+
+                            <div class="crono-modo">
+                                <input type="radio" name="modo" id="modoPomodoro" value="POMODORO">
+                                <label for="modoPomodoro">
+                                    <i class="bi bi-cup-hot"></i>
+                                    <strong>Pomodoro</strong>
+                                    <small>Blocos de foco com pausa, repetindo.</small>
+                                </label>
+                            </div>
+
+                        </fieldset>
+
+                        <div class="form-grid crono-campos crono-campos--regressiva">
+
+                            <div class="field">
+                                <label for="cronoMinutos">Tempo da regressiva (minutos)</label>
+                                <input id="cronoMinutos" name="minutos" type="number" min="1" max="720" step="1"
+                                       inputmode="numeric"
+                                       th:value="${paraEstudar != null and paraEstudar.regressivaSugeridaMin != null ? paraEstudar.regressivaSugeridaMin : 25}"
+                                       value="25">
+                            </div>
+
+                        </div>
+
+                        <div class="crono-campos crono-campos--pomodoro crono-atalhos" role="group"
+                             aria-label="Atalhos prontos do Pomodoro">
+                            <span>Atalhos:</span>
+                            <button type="button" class="btn-outline" data-atalho data-foco="25" data-pausa="5"
+                                    data-longa="15">25 / 5</button>
+                            <button type="button" class="btn-outline" data-atalho data-foco="50" data-pausa="10"
+                                    data-longa="20">50 / 10</button>
+                            <button type="button" class="btn-outline" data-atalho data-foco="52" data-pausa="17"
+                                    data-longa="30">52 / 17</button>
+                        </div>
+
+                        <div class="form-grid crono-campos crono-campos--pomodoro">
+
+                            <div class="field">
+                                <label for="cronoFoco">Foco (minutos)</label>
+                                <input id="cronoFoco" name="foco" type="number" min="1" max="180" step="1"
+                                       inputmode="numeric" value="25">
+                            </div>
+
+                            <div class="field">
+                                <label for="cronoPausa">Pausa (minutos)</label>
+                                <input id="cronoPausa" name="pausa" type="number" min="1" max="60" step="1"
+                                       inputmode="numeric" value="5">
+                            </div>
+
+                            <div class="field full">
+                                <label for="cronoPausaLonga">Pausa longa a cada 4 ciclos (minutos)</label>
+                                <input id="cronoPausaLonga" name="pausaLonga" type="number" min="1" max="90" step="1"
+                                       inputmode="numeric" value="15">
+                                <small class="crono-atalhos__ajuda">Deixe em branco para não ter pausa longa.</small>
+                            </div>
+
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="field full">
+                                <label for="cronoDisciplina">Disciplina (opcional)</label>
+                                <select id="cronoDisciplina" name="disciplinaId">
+                                    <option value="">Nenhuma</option>
+                                    <option th:each="disciplina : ${disciplinas}"
+                                            th:value="${disciplina.id}"
+                                            th:selected="${paraEstudar != null and paraEstudar.disciplinaId != null and paraEstudar.disciplinaId == disciplina.id}"
+                                            th:text="${disciplina.nome}">Disciplina</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="btn-main crono-iniciar">
+                            <i class="bi bi-play-fill"></i>
+                            Iniciar
+                        </button>
+
+                    </form>
+
+                </section>
+
+
+                <!-- COM CRONÔMETRO LIGADO: o relógio e os botões -->
+                <section class="card crono-painel crono-painel--ativo"
+                         th:if="${estado.ativa != null}"
+                         th:classappend="${estado.ativa.emPausaDoPomodoro} ? 'crono-painel--pausa-pomodoro'"
+                         data-crono
+                         th:attr="data-modo=${estado.ativa.modo},
+                                  data-rodando=${estado.ativa.rodando},
+                                  data-sentido=${estado.ativa.contaParaBaixo ? 'desce' : 'sobe'},
+                                  data-relogio-seg=${estado.ativa.relogioSeg},
+                                  data-fase=${estado.ativa.fase},
+                                  data-ciclo=${estado.ativa.ciclo}">
+
+                    <p class="crono-contexto">
+                        <strong th:text="${estado.ativa.modoNome}">Pomodoro</strong>
+                        <span th:if="${estado.ativa.configuracaoTexto != ''}"
+                              th:text="${' · ' + estado.ativa.configuracaoTexto}"> · 25 min de foco e 5 de pausa</span>
+                        <span th:if="${estado.ativa.disciplinaNome != null}"
+                              th:text="${' · ' + estado.ativa.disciplinaNome}"> · Cálculo I</span>
+                    </p>
+
+                    <p class="crono-atividade crono-atividade--ativa"
+                       th:if="${estado.ativa.ligadaAUmaAtividade}">
+                        <i class="bi bi-journal-check"></i>
+                        <span>Estudando: <strong th:text="${estado.ativa.atividadeTitulo}">Estudar derivação</strong></span>
+                    </p>
+
+                    <p class="crono-fase"
+                       th:if="${estado.ativa.pomodoro}">
+                        <span class="crono-fase__nome" data-fase-nome th:text="${estado.ativa.faseRotulo}">Foco</span>
+                        <span data-ciclo th:text="${'ciclo ' + estado.ativa.ciclo}">ciclo 1</span>
+                    </p>
+
+                    <div class="crono-relogio"
+                         role="timer"
+                         data-relogio
+                         th:text="${estado.ativa.relogioTexto}">25:00</div>
+
+                    <p class="crono-situacao">
+                        <span class="crono-pausado" th:unless="${estado.ativa.rodando}">
+                            <i class="bi bi-pause-circle"></i> Pausado
+                        </span>
+                        <span th:text="${'Estudado nesta sessão: ' + estado.ativa.estudadoTexto}">Estudado nesta sessão: 12min</span>
+                    </p>
+
+                    <div class="crono-acoes">
+
+                        <form method="post" action="/cronometro/pausar"
+                              th:if="${estado.ativa.rodando}">
+                            <button type="submit" class="btn-outline">
+                                <i class="bi bi-pause-fill"></i>
+                                Pausar
+                            </button>
+                        </form>
+
+                        <form method="post" action="/cronometro/retomar"
+                              th:unless="${estado.ativa.rodando}">
+                            <button type="submit" class="btn-main">
+                                <i class="bi bi-play-fill"></i>
+                                Continuar
+                            </button>
+                        </form>
+
+                        <!-- Sem atividade ligada: um botão só -->
+                        <form method="post" action="/cronometro/finalizar"
+                              th:unless="${estado.ativa.ligadaAUmaAtividade}">
+                            <button type="submit" class="btn-outline crono-encerrar">
+                                <i class="bi bi-stop-fill"></i>
+                                Encerrar
+                            </button>
+                        </form>
+
+                        <!-- Com atividade ligada: a pessoa decide se ela está pronta -->
+                        <form method="post" action="/cronometro/finalizar"
+                              th:if="${estado.ativa.ligadaAUmaAtividade}">
+                            <input type="hidden" name="concluir" value="true">
+                            <button type="submit" class="btn-outline crono-encerrar">
+                                <i class="bi bi-check2-circle"></i>
+                                Encerrar e concluir a atividade
+                            </button>
+                        </form>
+
+                        <form method="post" action="/cronometro/finalizar"
+                              th:if="${estado.ativa.ligadaAUmaAtividade}">
+                            <input type="hidden" name="concluir" value="false">
+                            <button type="submit" class="btn-outline crono-encerrar">
+                                <i class="bi bi-stop-fill"></i>
+                                Encerrar e deixar pendente
+                            </button>
+                        </form>
+
+                    </div>
+
+                    <div class="crono-extras" data-extras hidden>
+
+                        <button type="button" class="crono-extra" data-som aria-pressed="true">
+                            <i class="bi bi-volume-up"></i>
+                            <span data-som-texto>Som: ligado</span>
+                        </button>
+
+                        <button type="button" class="crono-extra" data-notificar hidden>
+                            <i class="bi bi-bell"></i>
+                            Ativar notificações
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- HOJE -->
+                <aside class="card crono-hoje">
+
+                    <p class="crono-hoje__rotulo">Hoje</p>
+
+                    <p class="crono-hoje__total">
+                        <strong th:text="${estado.estudadoHojeTexto}">1h 25min</strong>
+                        <span>de estudo</span>
+                    </p>
+
+                    <p class="crono-vazio"
+                       th:if="${#lists.isEmpty(estado.hoje)}">
+                        Nenhuma sessão encerrada hoje.
+                    </p>
+
+                    <ul class="crono-historico"
+                        th:unless="${#lists.isEmpty(estado.hoje)}">
+
+                        <li th:each="s : ${estado.hoje}">
+                            <span class="crono-historico__hora"><span th:text="${s.horaInicio}">14:05</span></span>
+
+                            <span class="crono-historico__texto">
+                                <b th:text="${s.modoNome}">Pomodoro</b>
+                                <small th:if="${s.disciplinaNome != null}" th:text="${s.disciplinaNome}">Cálculo I</small>
+                                <small th:if="${s.atividadeTitulo != null}">
+                                    <i class="bi bi-journal-check"></i>
+                                    <span th:text="${s.atividadeTitulo}">Estudar derivação</span>
+                                </small>
+                            </span>
+
+                            <span class="crono-historico__duracao" th:text="${s.duracaoTexto}">25min</span>
+
+                            <span class="crono-historico__acoes">
+                                <button type="button" class="action-btn" title="Corrigir sessão"
+                                        aria-label="Corrigir sessão" data-editar="janelaSessao"
+                                        th:attr="data-acao=@{/cronometro/sessoes/{id}/corrigir(id=${s.id})},
+                                                 data-campo-minutos=${s.minutos},
+                                                 data-campo-disciplina-id=${s.disciplinaId}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <form method="post"
+                                      th:action="@{/cronometro/sessoes/{id}/excluir(id=${s.id})}"
+                                      th:attr="data-confirmar=${'Excluir a sessão de ' + s.duracaoTexto + ' (' + s.dia + ', ' + s.horaInicio + ')? O tempo sai do Progresso e das metas.'}">
+                                    <button type="submit" class="action-btn" title="Excluir sessão"
+                                            aria-label="Excluir sessão">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </span>
+                        </li>
+
+                    </ul>
+
+                    <div th:unless="${#lists.isEmpty(estado.anteriores)}">
+                        <p class="crono-hoje__rotulo crono-anteriores__rotulo">Dias anteriores</p>
+                    <ul class="crono-historico"
+                        th:unless="${#lists.isEmpty(estado.anteriores)}">
+
+                        <li th:each="s : ${estado.anteriores}">
+                            <span class="crono-historico__hora"><span th:text="${s.dia}">Ontem</span> <span th:text="${s.horaInicio}">14:05</span></span>
+
+                            <span class="crono-historico__texto">
+                                <b th:text="${s.modoNome}">Pomodoro</b>
+                                <small th:if="${s.disciplinaNome != null}" th:text="${s.disciplinaNome}">Cálculo I</small>
+                                <small th:if="${s.atividadeTitulo != null}">
+                                    <i class="bi bi-journal-check"></i>
+                                    <span th:text="${s.atividadeTitulo}">Estudar derivação</span>
+                                </small>
+                            </span>
+
+                            <span class="crono-historico__duracao" th:text="${s.duracaoTexto}">25min</span>
+
+                            <span class="crono-historico__acoes">
+                                <button type="button" class="action-btn" title="Corrigir sessão"
+                                        aria-label="Corrigir sessão" data-editar="janelaSessao"
+                                        th:attr="data-acao=@{/cronometro/sessoes/{id}/corrigir(id=${s.id})},
+                                                 data-campo-minutos=${s.minutos},
+                                                 data-campo-disciplina-id=${s.disciplinaId}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <form method="post"
+                                      th:action="@{/cronometro/sessoes/{id}/excluir(id=${s.id})}"
+                                      th:attr="data-confirmar=${'Excluir a sessão de ' + s.duracaoTexto + ' (' + s.dia + ', ' + s.horaInicio + ')? O tempo sai do Progresso e das metas.'}">
+                                    <button type="submit" class="action-btn" title="Excluir sessão"
+                                            aria-label="Excluir sessão">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </span>
+                        </li>
+
+                    </ul>
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<dialog class="janela janela--form" id="janelaSessao" aria-labelledby="tituloSessao">
+    <form method="post" action="/cronometro" class="janela__corpo">
+        <h2 class="janela__titulo" id="tituloSessao">Corrigir sessão</h2>
+        <p class="crono-janela__ajuda">Para quem esqueceu o cronômetro ligado: dá para diminuir o tempo, não aumentar.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label for="sessaoMinutos">Minutos estudados</label>
+                <input id="sessaoMinutos" name="minutos" type="number" min="1" step="1" required inputmode="numeric">
+            </div>
+            <div class="field">
+                <label for="sessaoDisciplina">Disciplina</label>
+                <select id="sessaoDisciplina" name="disciplinaId">
+                    <option value="">Nenhuma</option>
+                    <option th:each="disciplina : ${disciplinas}"
+                            th:value="${disciplina.id}"
+                            th:text="${disciplina.nome}">Disciplina</option>
+                </select>
+            </div>
+        </div>
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main"><i class="bi bi-check-lg"></i> Salvar correção</button>
+        </div>
+    </form>
+</dialog>
+
+<script th:src="@{/js/janelas.js}" defer></script>
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/manter-posicao.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/cronometro.js}" defer></script>
+
+</body>
+
+</html>

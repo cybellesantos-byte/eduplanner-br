@@ -1,0 +1,358 @@
+/*
+  BUSCA E SINO (topo das telas internas) e as páginas /busca e /notificacoes.
+  Carregado depois do tokens.css: usa só as cores do tema.
+*/
+
+/* ---- sino no topo ---- */
+.sino {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    color: var(--cor-primaria);
+    font-size: 20px;
+    text-decoration: none;
+}
+
+/* O botão de tema usa a mesma aparência do sino. */
+.botao-tema {
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    background: transparent;
+}
+
+.botao-tema[hidden] {
+    display: none;
+}
+
+.sino:hover {
+    background: var(--app-fundo-suave);
+}
+
+.sino:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+.sino__contagem {
+    position: absolute;
+    top: 3px;
+    right: 1px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--cor-primaria);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+}
+
+.sino__contagem[hidden] {
+    display: none;
+}
+
+.sino--urgente .sino__contagem {
+    background: var(--cor-faixa-erro);
+}
+
+/* ---- campo de busca (agora é um formulário) ---- */
+.page-search input[type="search"],
+.topbar-search input[type="search"] {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.page-search input[type="search"]::-webkit-search-cancel-button,
+.topbar-search input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+}
+
+/* ---- lista de avisos e de resultados ---- */
+.lista-avisos {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.aviso {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--app-linha);
+    border-left-width: 4px;
+    border-radius: 12px;
+    background: var(--superficie);
+    color: var(--app-texto);
+    text-decoration: none;
+}
+
+.aviso:hover {
+    border-color: var(--cor-primaria);
+}
+
+.aviso--erro {
+    border-left-color: var(--cor-faixa-erro);
+}
+
+.aviso--alerta {
+    border-left-color: var(--cor-amarelo);
+}
+
+.aviso--info {
+    border-left-color: var(--cor-primaria);
+}
+
+.aviso__icone {
+    font-size: 20px;
+    color: var(--cor-primaria);
+}
+
+.aviso--erro .aviso__icone {
+    color: var(--cor-faixa-erro);
+}
+
+.aviso > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.aviso b {
+    display: block;
+    font-size: 14px;
+}
+
+.aviso small {
+    display: block;
+    margin-top: 2px;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+}
+
+.grupo-de-resultados h2 {
+    margin: 0 0 12px;
+    color: var(--cor-primaria);
+    font-size: 16px;
+}
+
+.grupo-de-resultados + .grupo-de-resultados {
+    margin-top: 22px;
+}
+
+.vazio {
+    margin: 0;
+    padding: 24px 0;
+    color: var(--app-texto-suave);
+    text-align: center;
+}
+
+/* ---- interruptores de Configurações ---- */
+.setting-row--interruptor {
+    cursor: pointer;
+}
+
+.setting-row--interruptor input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    accent-color: var(--cor-primaria);
+    cursor: pointer;
+}
+
+/* ---- notificação neste aparelho (Configurações) ---- */
+.aparelho {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 16px 18px;
+    border: 1px solid var(--app-linha);
+    border-radius: 14px;
+    background: var(--superficie);
+    color: var(--app-texto);
+}
+
+.aparelho span {
+    display: block;
+    margin-top: 4px;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.aparelho__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.aparelho__acoes button[hidden] {
+    display: none;
+}
+
+/* =========================================================================
+   PERFIL E CONFIGURAÇÕES: uma coluna só, no computador e no celular
+   ========================================================================= */
+/* ".page-content.page-content--estreito" (duas classes) para vencer o ".page-content" do appPages.css,
+   que é carregado depois e traz max-width: 1500px. A largura inclui o recuo lateral da página. */
+.page-content.page-content--estreito {
+    width: 100%;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ---- Perfil ---- */
+.perfil-identidade {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.perfil-identidade h2 {
+    margin: 0 0 2px;
+    color: var(--cor-primaria);
+    font-size: 20px;
+}
+
+.perfil-identidade p {
+    margin: 0 0 8px;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+}
+
+.avatar.avatar--grande {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    background: var(--cor-primaria);
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.form-pilha {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-acao {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.ajuda {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.cartao-perigo {
+    border-color: color-mix(in srgb, var(--cor-faixa-erro) 35%, var(--app-linha));
+}
+
+/* ---- Configurações ---- */
+.bloco-de-escolha + .bloco-de-escolha {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--app-linha);
+}
+
+.card-head + .bloco-de-escolha {
+    margin-top: 4px;
+}
+
+/* Interruptor de liga/desliga no lugar da caixinha de marcar */
+.setting-row--interruptor input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 46px;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--tom-84);
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.setting-row--interruptor input[type="checkbox"]::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease;
+}
+
+.setting-row--interruptor input[type="checkbox"]:checked {
+    background: var(--cor-primaria);
+}
+
+.setting-row--interruptor input[type="checkbox"]:checked::after {
+    transform: translateX(20px);
+}
+
+.setting-row--interruptor input[type="checkbox"]:focus-visible {
+    outline: 3px dashed var(--cor-primaria);
+    outline-offset: 3px;
+}
+
+/* "Salvo" */
+.aviso-salvo {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    z-index: 3000;
+    transform: translateX(-50%);
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: var(--cor-primaria);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.aviso-salvo[hidden] {
+    display: none;
+}
+
+.aviso-salvo--erro {
+    background: var(--cor-faixa-erro);
+}
+
+
+/* alvo de toque: o sino tinha 40 x 40 px */
+@media (pointer: coarse), (max-width: 720px) {
+    .sino {
+        width: 44px;
+        height: 44px;
+    }
+}

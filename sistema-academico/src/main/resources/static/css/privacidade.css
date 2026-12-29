@@ -1,0 +1,36 @@
+/* Aviso de privacidade: uma página de texto, confortável de ler no celular. */
+body.privacidade {
+    margin: 0;
+    padding: 24px 16px 48px;
+    background: var(--cor-fundo);
+    color: var(--cor-texto-escuro);
+    font-family: var(--fonte-padrao);
+    line-height: 1.65;
+}
+
+.privacidade main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    border-radius: var(--raio-padrao);
+    background: var(--superficie);
+    box-shadow: var(--sombra-padrao);
+    overflow-wrap: anywhere;
+}
+
+.privacidade h1 {
+    margin: 0 0 4px;
+    color: var(--cor-primaria);
+    font-size: 26px;
+}
+
+.privacidade h2 {
+    margin: 28px 0 8px;
+    color: var(--cor-primaria);
+    font-size: 18px;
+}
+
+.privacidade a {
+    color: var(--cor-primaria);
+    font-weight: 700;
+}

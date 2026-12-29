@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<!--
+    Peças que se repetem nas telas do sistema: o menu lateral e o topo.
+
+    Cada tela chama assim, no lugar de copiar o código:
+        <aside th:replace="~{templates/fragmentos/app.html :: menu('tarefas')}"></aside>
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+    O texto entre aspas em menu('...') diz qual item do menu fica destacado.
+-->
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- MENU LATERAL -->
+<aside class="app-sidebar"
+       id="appSidebar"
+       th:fragment="menu(ativo)">
+
+    <a class="app-brand"
+       href="/dashboard">
+
+        <span class="brand-mark">
+            <i class="bi bi-mortarboard-fill"></i>
+        </span>
+
+        <span>
+            <b>EduPlanner</b>
+
+            <small>
+                Organize. Estude. Evolua.
+            </small>
+        </span>
+
+    </a>
+
+    <nav>
+
+        <span class="nav-caption">
+            MENU PRINCIPAL
+        </span>
+
+        <a href="/dashboard">
+            <i class="bi bi-grid-1x2-fill"></i>
+            Dashboard
+        </a>
+
+        <a href="/disciplinas"
+           th:classappend="${ativo == 'disciplinas'} ? 'active'">
+            <i class="bi bi-book-fill"></i>
+            Disciplinas
+        </a>
+
+        <a href="/grade"
+           th:classappend="${ativo == 'grade'} ? 'active'">
+            <i class="bi bi-clock-history"></i>
+            Grade de aulas
+        </a>
+
+        <a href="/tarefas"
+           th:classappend="${ativo == 'tarefas'} ? 'active'">
+            <i class="bi bi-check2-square"></i>
+            Tarefas
+        </a>
+
+        <a href="/planejamento"
+           th:classappend="${ativo == 'planejamento'} ? 'active'">
+            <i class="bi bi-calendar-week"></i>
+            Planejamento
+        </a>
+
+        <a href="/anotacoes"
+           th:classappend="${ativo == 'anotacoes'} ? 'active'">
+            <i class="bi bi-journal-text"></i>
+            Anotações
+        </a>
+
+        <span class="nav-caption gap">
+            ACOMPANHAMENTO
+        </span>
+
+        <a href="/cronometro"
+           th:classappend="${ativo == 'cronometro'} ? 'active'">
+            <i class="bi bi-stopwatch"></i>
+            Cronômetro
+        </a>
+
+        <a href="/metas"
+           th:classappend="${ativo == 'metas'} ? 'active'">
+            <i class="bi bi-bullseye"></i>
+            Metas de estudo
+        </a>
+
+        <a href="/progresso"
+           th:classappend="${ativo == 'progresso'} ? 'active'">
+            <i class="bi bi-bar-chart-fill"></i>
+            Progresso
+        </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+
+        <a href="/fale-conosco"
+           th:classappend="${ativo == 'fale-conosco'} ? 'active'">
+            <i class="bi bi-chat-dots"></i>
+            Fale com a gente
+        </a>
+
+        <a href="/configuracoes"
+           th:classappend="${ativo == 'configuracoes'} ? 'active'">
+            <i class="bi bi-gear-fill"></i>
+            Configurações
+        </a>
+
+        <a href="/perfil"
+           th:classappend="${ativo == 'perfil'} ? 'active'">
+            <i class="bi bi-person-circle"></i>
+            Meu perfil
+        </a>
+
+        <form action="/logout" method="post" class="form-sair">
+            <button type="submit" class="logout">
+                <i class="bi bi-box-arrow-left"></i>
+                Sair
+            </button>
+        </form>
+
+    </div>
+
+</aside>
+
+
+<!-- TOPO: busca e atalho do perfil -->
+<header class="app-topbar"
+        th:fragment="topo">
+
+    <!--/* Só aparece no celular (appPages.css); o appPages.js abre e fecha o menu. */-->
+    <button type="button"
+            class="mobile-toggle"
+            id="mobileToggle"
+            aria-label="Abrir o menu"
+            aria-controls="appSidebar"
+            aria-expanded="false">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <form class="page-search"
+          method="get"
+          action="/busca"
+          role="search">
+
+        <i class="bi bi-search"></i>
+
+        <input
+                type="search"
+                name="q"
+                placeholder="Pesquisar no EduPlanner..."
+                aria-label="Pesquisar"
+                minlength="2"
+                maxlength="100"
+                required
+        >
+
+    </form>
+
+    <div class="top-actions">
+
+        <!--/* Claro ou escuro num toque; o sino.js mostra o botão e troca o ícone. */-->
+        <button type="button" class="sino botao-tema" id="botaoTema" hidden>
+            <i class="bi bi-moon-fill"></i>
+        </button>
+
+        <a class="sino"
+           id="sino"
+           href="/notificacoes"
+           aria-label="Notificações">
+            <i class="bi bi-bell"></i>
+            <span class="sino__contagem" id="sinoContagem" hidden></span>
+        </a>
+
+        <a class="profile-mini"
+           href="/perfil">
+
+            <!--/* Inicial do nome; sem nome, "E" de Estudante (nunca quebra a tela). */-->
+            <span
+                    class="avatar"
+                    th:text="${usuarioNome != null && !usuarioNome.isBlank()
+                    ? usuarioNome.substring(0,1).toUpperCase()
+                    : 'E'}"
+            >
+                E
+            </span>
+
+            <span>
+                <b th:text="${usuarioNome != null && !usuarioNome.isBlank()
+                ? usuarioNome
+                : 'Estudante'}">
+                    Estudante
+                </b>
+
+                <small>Meu perfil</small>
+            </span>
+
+            <i class="bi bi-chevron-down"></i>
+
+        </a>
+
+    </div>
+
+</header>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--
+    O seletor de cor do sistema: seis bolinhas (uma por tema).
+
+    Uso:
+        <div th:replace="~{templates/fragmentos/cores.html :: escolha(${cor-marcada})}"></div>
+
+    A lista de cores vem do atributo "coresDoTema", que o TemaDeCor coloca em toda
+    tela. Quem escolhe envia o campo "temaCor" (o nome do tema, por exemplo "rosa").
+-->
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<fieldset class="escolha-de-cor"
+          th:fragment="escolha(marcada)">
+
+    <legend class="escolha-de-cor__titulo">
+        Cor do sistema
+    </legend>
+
+    <div class="escolha-de-cor__opcoes">
+
+        <label class="escolha-de-cor__opcao"
+               th:each="cor : ${coresDoTema}">
+
+            <input type="radio"
+                   name="temaCor"
+                   th:value="${cor.valor}"
+                   th:checked="${cor.valor == marcada}"/>
+
+            <span class="escolha-de-cor__amostra"
+                  th:attr="data-cor=${cor.valor}"></span>
+
+            <span class="escolha-de-cor__nome"
+                  th:text="${cor.rotulo}">Azul</span>
+
+        </label>
+
+    </div>
+
+</fieldset>
+
+</body>
+</html>

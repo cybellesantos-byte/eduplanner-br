@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${titulo}">
+        Grade de aulas - EduPlanner
+    </title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+    <link rel="stylesheet" th:href="@{/css/grade.css}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('grade')}"></aside>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+
+        <div class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <span class="eyebrow">SUA SEMANA</span>
+                    <h1>Grade de aulas</h1>
+                    <p>Cadastre os horários de cada disciplina e veja a semana inteira em um quadro só.</p>
+                </div>
+            </div>
+
+            <div class="card section-card mensagem-erro" role="alert" th:if="${erroGrade != null}">
+                <strong>Não foi possível salvar a aula.</strong>
+                <p class="mensagem-texto" th:text="${erroGrade}">Erro de validação.</p>
+            </div>
+
+            <div class="card section-card mensagem-sucesso" th:if="${mensagemSucessoGrade != null}">
+                <strong th:text="${mensagemSucessoGrade}">Aula adicionada.</strong>
+            </div>
+
+            <section class="card section-card">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Minha semana</h2>
+                        <span th:if="${grade.total() > 0}"
+                              th:text="${grade.total() == 1 ? '1 aula' : grade.total() + ' aulas'}">5 aulas</span>
+                    </div>
+                    <button type="button" class="btn-main" th:unless="${#lists.isEmpty(disciplinas)}"
+                            data-editar="janelaAula" data-acao="/grade/aulas"
+                            data-janela-titulo="Nova aula" data-janela-botao="Adicionar aula">
+                        <i class="bi bi-plus-lg"></i> Nova aula
+                    </button>
+                </div>
+
+                <div class="empty" th:if="${#lists.isEmpty(disciplinas)}">
+                    <i class="bi bi-book"></i>
+                    <b>Cadastre uma disciplina primeiro.</b>
+                    <a class="btn-outline" href="/disciplinas">Ir para Disciplinas</a>
+                </div>
+
+                <div class="empty" th:if="${grade.total() == 0 and !#lists.isEmpty(disciplinas)}">
+                    <i class="bi bi-clock-history"></i>
+                    <b>Sua grade está vazia.</b>
+                    <span>Toque em "Nova aula" para colocar o primeiro horário.</span>
+                </div>
+
+                <p class="grade-aviso" th:if="${grade.temConflito()}">
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    Há aulas no mesmo horário. Elas estão marcadas abaixo.
+                </p>
+
+                <th:block th:if="${grade.total() > 0}">
+
+                    <!-- COMPUTADOR: um quadro de horário por dia -->
+                    <div class="grade-quadro">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th scope="col">Horário</th>
+                                <th scope="col" th:each="dia : ${grade.dias()}" th:text="${dia.nome()}">Segunda</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="linha : ${grade.linhas()}">
+                                <th scope="row" th:text="${linha.horario()}">19:00–20:40</th>
+                                <td th:each="celula : ${linha.celulas()}">
+                                    <div class="grade-celula" data-item th:each="a : ${celula}">
+                                        <button type="button"
+                                                class="grade-aula" data-editar="janelaAula"
+                                                th:classappend="${a.classeDaCor()} + ${a.conflito() ? ' grade-aula--conflito' : ''}"
+                                                data-janela-titulo="Editar aula" data-janela-botao="Salvar alterações"
+                                                th:attr="data-acao=@{/grade/aulas/{id}/editar(id=${a.id})},data-campo-disciplina-id=${a.disciplinaId},data-campo-dia=${a.diaSemana},data-campo-inicio=${a.inicio},data-campo-fim=${a.fim},data-campo-sala=${a.sala}">
+                                            <b th:text="${a.disciplina}">Cálculo I</b>
+                                            <span class="grade-aula__linha" th:if="${a.sala != null}">
+                                                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                                                <span th:text="${a.sala}">Sala 4</span>
+                                            </span>
+                                            <span class="grade-aula__linha" th:if="${a.professor != null and !a.professor.isBlank()}">
+                                                <i class="bi bi-person-fill" aria-hidden="true"></i>
+                                                <span th:text="${a.professor}">Prof. Silva</span>
+                                            </span>
+                                        </button>
+                                        <form method="post" th:action="@{/grade/aulas/{id}/excluir(id=${a.id})}"
+                                              th:attr="data-confirmar=${'Excluir a aula de “' + a.disciplina + '” (' + a.horario() + ')?'}">
+                                            <button type="submit" class="grade-celula__excluir"
+                                                    th:aria-label="${'Excluir a aula de ' + a.disciplina}" title="Excluir">
+                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- LISTA POR DIA: é a vista do celular, e é onde se edita ou exclui -->
+                    <div class="grade-dias">
+                        <section class="grade-dia" th:each="dia : ${grade.dias()}" th:if="${!dia.aulas().isEmpty()}">
+                            <h3 th:text="${dia.nome()}">Segunda</h3>
+                            <ul>
+                                <li th:each="a : ${dia.aulas()}"
+                                    th:classappend="${a.classeDaCor()} + ${a.conflito() ? ' grade-aula--conflito' : ''}">
+                                    <div class="grade-dia__texto">
+                                        <b th:text="${a.disciplina}">Cálculo I</b>
+                                        <span class="grade-aula__linha">
+                                            <i class="bi bi-clock-fill" aria-hidden="true"></i>
+                                            <span th:text="${a.horario()}">19:00–20:40</span>
+                                        </span>
+                                        <span class="grade-aula__linha" th:if="${a.sala != null}">
+                                            <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                                            <span th:text="${a.sala}">Sala 4</span>
+                                        </span>
+                                        <span class="grade-aula__linha" th:if="${a.professor != null and !a.professor.isBlank()}">
+                                            <i class="bi bi-person-fill" aria-hidden="true"></i>
+                                            <span th:text="${a.professor}">Prof. Silva</span>
+                                        </span>
+                                    </div>
+                                    <button type="button" class="btn-outline" data-editar="janelaAula"
+                                            data-janela-titulo="Editar aula" data-janela-botao="Salvar alterações"
+                                            th:aria-label="${'Editar a aula de ' + a.disciplina}"
+                                            th:attr="data-acao=@{/grade/aulas/{id}/editar(id=${a.id})},data-campo-disciplina-id=${a.disciplinaId},data-campo-dia=${a.diaSemana},data-campo-inicio=${a.inicio},data-campo-fim=${a.fim},data-campo-sala=${a.sala}">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form method="post" th:action="@{/grade/aulas/{id}/excluir(id=${a.id})}"
+                                          th:attr="data-confirmar=${'Excluir a aula de “' + a.disciplina + '” (' + dia.nome() + ', ' + a.horario() + ')?'}">
+                                        <button type="submit" class="btn-outline"
+                                                th:aria-label="${'Excluir a aula de ' + a.disciplina}">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </section>
+                    </div>
+
+                </th:block>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<dialog class="janela janela--form" id="janelaAula" aria-labelledby="tituloAula">
+    <form method="post" action="/grade/aulas" class="janela__corpo">
+        <h2 class="janela__titulo" id="tituloAula">Nova aula</h2>
+
+        <div class="form-grid">
+            <div class="field full">
+                <label for="aulaDisciplina">Disciplina</label>
+                <select id="aulaDisciplina" name="disciplinaId" required>
+                    <option th:each="d : ${disciplinas}" th:value="${d.id}" th:text="${d.nome}">Disciplina</option>
+                </select>
+            </div>
+            <div class="field full">
+                <label for="aulaDia">Dia da semana</label>
+                <select id="aulaDia" name="dia" required>
+                    <option value="1">Segunda</option>
+                    <option value="2">Terça</option>
+                    <option value="3">Quarta</option>
+                    <option value="4">Quinta</option>
+                    <option value="5">Sexta</option>
+                    <option value="6">Sábado</option>
+                    <option value="7">Domingo</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="aulaInicio">Começa</label>
+                <input id="aulaInicio" name="inicio" type="time" required>
+            </div>
+            <div class="field">
+                <label for="aulaFim">Termina</label>
+                <input id="aulaFim" name="fim" type="time" required>
+            </div>
+            <div class="field full">
+                <label for="aulaSala">Sala (opcional)</label>
+                <input id="aulaSala" name="sala" type="text" maxlength="40" placeholder="ex.: Sala 12">
+            </div>
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-check-lg"></i> <span data-rotulo-salvar>Adicionar aula</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/manter-posicao.js}" defer></script>
+<script th:src="@{/js/sem-recarregar.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/janelas.js}" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${titulo}">
+        Meu perfil - EduPlanner
+    </title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+    <link rel="stylesheet" th:href="@{/css/regras-senha.css}">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('perfil')}"></aside>
+
+
+    <main class="app-main">
+
+        <!-- TOPO -->
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+
+        <div class="page-content page-content--estreito">
+
+            <div class="page-heading">
+
+                <div>
+
+                    <span class="eyebrow">MINHA CONTA</span>
+
+                    <h1>Meu perfil</h1>
+
+                    <p>Seus dados e o acesso à sua conta.</p>
+
+                </div>
+
+            </div>
+
+
+            <!-- IDENTIDADE: quem é a pessoa, uma vez só -->
+            <section class="card section-card perfil-identidade">
+
+                <span class="avatar avatar--grande"
+                      th:text="${usuario.nome != null && !usuario.nome.isBlank()
+                      ? usuario.nome.substring(0,1).toUpperCase()
+                      : 'E'}">
+                    E
+                </span>
+
+                <div>
+
+                    <h2 th:text="${usuario.nome}">Nome</h2>
+
+                    <p th:text="${usuario.email}">email@exemplo.com</p>
+
+                    <span class="badge green">Conta ativa</span>
+
+                </div>
+
+            </section>
+
+
+            <!-- DADOS PESSOAIS -->
+            <div class="card section-card mensagem-erro"
+                 th:if="${erroPerfil != null}">
+                <strong>Não foi possível salvar seus dados.</strong>
+                <p class="mensagem-texto" th:text="${erroPerfil}">Erro de validação.</p>
+            </div>
+
+            <div class="card section-card mensagem-sucesso"
+                 th:if="${mensagemSucessoPerfil != null}">
+                <strong th:text="${mensagemSucessoPerfil}">Perfil atualizado com sucesso.</strong>
+            </div>
+
+            <section class="card section-card">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Dados pessoais</h2>
+                        <span>Como você aparece no sistema.</span>
+                    </div>
+                </div>
+
+                <form method="post"
+                      action="/perfil/atualizar"
+                      class="form-pilha">
+
+                    <div class="field">
+                        <label for="nome">Nome completo</label>
+                        <input id="nome"
+                               name="nome"
+                               type="text"
+                               th:value="${usuario.nome}"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">E-mail</label>
+                        <input id="email"
+                               name="email"
+                               type="email"
+                               th:value="${usuario.email}"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label for="senhaParaEmail">Senha atual (só para trocar o e-mail)</label>
+                        <input id="senhaParaEmail"
+                               name="senhaAtual"
+                               type="password"
+                               autocomplete="current-password">
+                    </div>
+
+                    <div class="form-acao">
+                        <button type="submit" class="btn-main">
+                            <i class="bi bi-check-lg"></i>
+                            Salvar dados
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- SENHA -->
+            <div class="card section-card mensagem-sucesso"
+                 th:if="${mensagemSucessoSenha != null}">
+                <strong th:text="${mensagemSucessoSenha}">Senha atualizada com sucesso.</strong>
+            </div>
+
+            <section class="card section-card" id="senha">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Senha</h2>
+                        <span>Depois de trocar, você entra de novo com a senha nova.</span>
+                    </div>
+                </div>
+
+                <div class="mensagem-erro" role="alert"
+                     th:if="${erroSenha != null}">
+                    <strong>Não foi possível alterar a senha.</strong>
+                    <p class="mensagem-texto" th:text="${erroSenha}">Erro de validação.</p>
+                </div>
+
+                <!-- Os campos só aparecem depois do clique. Com erro, já vem aberto. Sem JavaScript. -->
+                <details class="perfil-recolhido" th:open="${erroSenha != null}">
+
+                    <summary>
+                        <span class="btn-main perfil-recolhido__abrir">
+                            <i class="bi bi-key"></i>
+                            Mudar senha
+                        </span>
+                        <span class="perfil-recolhido__fechar">Cancelar</span>
+                    </summary>
+
+                    <form method="post"
+                          action="/perfil/senha"
+                          class="form-pilha">
+
+                        <div class="field">
+                            <label for="senhaAtual">Senha atual</label>
+                            <input id="senhaAtual"
+                                   name="senhaAtual"
+                                   type="password"
+                                   autocomplete="current-password"
+                                   required>
+                        </div>
+
+                        <div class="field">
+                            <label for="novaSenha">Nova senha</label>
+                            <input id="novaSenha"
+                                   data-regras-senha
+                                   name="novaSenha"
+                                   type="password"
+                                   autocomplete="new-password"
+                                   required>
+                        </div>
+
+                        <div class="field">
+                            <label for="confirmarSenha">Confirmar nova senha</label>
+                            <input id="confirmarSenha"
+                                   name="confirmarSenha"
+                                   type="password"
+                                   autocomplete="new-password"
+                                   required>
+                        </div>
+
+                        <p class="ajuda" data-dica-senha>
+                            <i class="bi bi-info-circle"></i>
+                            Use 8 ou mais caracteres, com letra maiúscula, minúscula, número e caractere especial.
+                        </p>
+
+                        <div class="form-acao">
+                            <button type="submit" class="btn-main">
+                                <i class="bi bi-key"></i>
+                                Alterar senha
+                            </button>
+                        </div>
+
+                    </form>
+
+                </details>
+
+            </section>
+
+
+            <!-- MEUS DADOS -->
+            <section class="card section-card" id="meus-dados">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Meus dados</h2>
+                        <span>Baixe um arquivo com tudo o que você cadastrou. Veja também o <a href="/privacidade">aviso de privacidade</a>.</span>
+                    </div>
+                </div>
+
+                <a class="btn-outline" href="/perfil/meus-dados" download>
+                    <i class="bi bi-download"></i>
+                    Baixar meus dados
+                </a>
+
+            </section>
+
+            <!-- DESATIVAR: por último e discreta -->
+            <section class="card section-card cartao-perigo" id="desativar-conta">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Desativar conta</h2>
+                        <span>Você deixa de conseguir entrar. Seus dados continuam guardados. Para voltar, use "Esqueceu sua senha?" na tela de login.</span>
+                    </div>
+                </div>
+
+                <div class="mensagem-erro" role="alert"
+                     th:if="${erroDesativar != null}">
+                    <strong>Não foi possível desativar a conta.</strong>
+                    <p class="mensagem-texto" th:text="${erroDesativar}">Senha inválida.</p>
+                </div>
+
+                <details class="perfil-recolhido" th:open="${erroDesativar != null}">
+
+                    <summary>
+                        <span class="btn-danger perfil-recolhido__abrir">
+                            <i class="bi bi-person-x"></i>
+                            Quero desativar
+                        </span>
+                        <span class="perfil-recolhido__fechar">Cancelar</span>
+                    </summary>
+
+                    <form method="post"
+                          action="/perfil/desativar"
+                          class="form-pilha"
+                          data-confirmar="Desativar sua conta? Você não vai mais conseguir entrar com ela, a não ser pela recuperação de senha."
+                          data-confirmar-titulo="Desativar conta"
+                          data-confirmar-botao="Desativar">
+
+                        <div class="field">
+                            <label for="senhaParaDesativar">Confirme com a sua senha</label>
+                            <input id="senhaParaDesativar"
+                                   name="senhaAtual"
+                                   type="password"
+                                   autocomplete="current-password"
+                                   required>
+                        </div>
+
+                        <button type="submit" class="btn-danger">
+                            <i class="bi bi-person-x"></i>
+                            Desativar minha conta
+                        </button>
+
+                    </form>
+
+                </details>
+
+            </section>
+
+            <!-- EXCLUIR: apaga tudo, sem volta -->
+            <section class="card section-card cartao-perigo" id="excluir-conta">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Excluir conta</h2>
+                        <span>Apaga a conta e tudo o que você cadastrou. Não tem volta. Se quiser guardar uma cópia, baixe os seus dados antes.</span>
+                    </div>
+                </div>
+
+                <div class="mensagem-erro" role="alert"
+                     th:if="${erroExcluir != null}">
+                    <strong>Não foi possível excluir a conta.</strong>
+                    <p class="mensagem-texto" th:text="${erroExcluir}">Senha inválida.</p>
+                </div>
+
+                <details class="perfil-recolhido" th:open="${erroExcluir != null}">
+
+                    <summary>
+                        <span class="btn-danger perfil-recolhido__abrir">
+                            <i class="bi bi-trash3"></i>
+                            Quero excluir
+                        </span>
+                        <span class="perfil-recolhido__fechar">Cancelar</span>
+                    </summary>
+
+                    <form method="post"
+                          action="/perfil/excluir"
+                          class="form-pilha"
+                          data-confirmar="Excluir sua conta e apagar todos os seus dados? Isso não pode ser desfeito."
+                          data-confirmar-titulo="Excluir conta"
+                          data-confirmar-botao="Excluir tudo">
+
+                        <div class="field">
+                            <label for="senhaParaExcluir">Confirme com a sua senha</label>
+                            <input id="senhaParaExcluir"
+                                   name="senhaAtual"
+                                   type="password"
+                                   autocomplete="current-password"
+                                   required>
+                        </div>
+
+                        <button type="submit" class="btn-danger">
+                            <i class="bi bi-trash3"></i>
+                            Excluir minha conta
+                        </button>
+
+                    </form>
+
+                </details>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/manter-posicao.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/janelas.js}" defer></script>
+
+<script th:src="@{/js/regras-senha.js}" defer></script>
+
+</body>
+
+</html>

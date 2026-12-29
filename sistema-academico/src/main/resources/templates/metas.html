@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${titulo}">
+        Metas de estudo - EduPlanner
+    </title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+    <link rel="stylesheet" th:href="@{/css/metas.css}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('metas')}"></aside>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+
+        <div class="page-content">
+
+            <!-- CABEÇALHO -->
+            <div class="page-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        FOCO E CONSTÂNCIA
+                    </span>
+
+                    <h1>
+                        Metas de estudo
+                    </h1>
+
+                    <p>
+                        Quanto tempo você quer estudar por semana? E o que quer concluir, como ler um livro ou resolver exercícios?
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ERRO -->
+            <div class="card section-card mensagem-erro"
+                 th:if="${erroMeta != null}">
+
+                <strong>Não foi possível salvar a meta.</strong>
+
+                <p class="mensagem-texto" th:text="${erroMeta}">Erro de validação.</p>
+
+            </div>
+
+            <!-- SUCESSO -->
+            <div class="card section-card mensagem-sucesso"
+                 th:if="${mensagemSucessoMeta != null}">
+
+                <strong th:text="${mensagemSucessoMeta}">Meta criada.</strong>
+
+            </div>
+
+
+            <!-- METAS DE TEMPO: horas por semana, medidas pelo cronômetro -->
+            <section class="card section-card">
+
+                <div class="card-head">
+
+                    <div>
+                        <h2>Metas de tempo desta semana</h2>
+                        <span>
+                            O tempo conta sozinho pelas sessões encerradas do Cronômetro (de segunda a domingo).
+                            <th:block th:unless="${#lists.isEmpty(metasDeTempo)}">
+                                <b th:text="${metasCumpridas}">1</b> de
+                                <b th:text="${#lists.size(metasDeTempo)}">2</b> cumpridas.
+                            </th:block>
+                        </span>
+                    </div>
+
+                    <button type="button"
+                            class="btn-main"
+                            data-editar="janelaMetaDeTempo"
+                            data-acao="/metas/tempo"
+                            data-janela-titulo="Nova meta de tempo"
+                            data-janela-botao="Criar meta">
+                        <i class="bi bi-plus-lg"></i>
+                        Nova meta
+                    </button>
+
+                </div>
+
+                <div class="empty"
+                     th:if="${#lists.isEmpty(metasDeTempo)}">
+                    <i class="bi bi-stopwatch"></i>
+                    <b>Nenhuma meta de tempo ainda.</b>
+                    <span>Ex.: estudar 10h por semana, ou 4h de Cálculo. O Cronômetro mede o resto.</span>
+                </div>
+
+                <ul class="meta-tempo-lista"
+                    th:unless="${#lists.isEmpty(metasDeTempo)}">
+
+                    <li class="meta-tempo"
+                        th:each="m : ${metasDeTempo}"
+                        th:classappend="${m.cumprida()} ? 'meta-tempo--cumprida'">
+
+                        <div class="meta-tempo__texto">
+
+                            <b th:text="${m.nome()}">Cálculo</b>
+
+                            <span>
+                                <strong th:text="${m.estudadoTexto()}">6h</strong>
+                                de
+                                <strong th:text="${m.metaTexto()}">10h</strong>
+                                ·
+                                <span th:text="${m.faltaTexto()}">faltam 4h</span>
+                            </span>
+
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     th:style="'width:' + ${m.percentual()} + '%'"></div>
+                            </div>
+
+                        </div>
+
+                        <div class="meta-tempo__acoes">
+
+                            <button type="button"
+                                    class="action-btn"
+                                    title="Editar meta"
+                                    aria-label="Editar meta"
+                                    data-editar="janelaMetaDeTempo"
+                                    data-janela-titulo="Editar meta de tempo"
+                                    data-janela-botao="Salvar alterações"
+                                    th:attr="data-acao=@{/metas/tempo/{id}/editar(id=${m.id})},
+                                             data-campo-disciplina-id=${m.disciplinaId},
+                                             data-campo-horas=${m.horasCampo()}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+
+                            <form method="post"
+                                  th:action="@{/metas/tempo/{id}/excluir(id=${m.id})}"
+                                  th:attr="data-confirmar=${'Excluir a meta “' + m.nome() + '”? O tempo estudado continua no Cronômetro.'}">
+                                <button type="submit"
+                                        class="action-btn"
+                                        title="Excluir meta"
+                                        aria-label="Excluir meta">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </li>
+
+                </ul>
+
+            </section>
+
+
+            <!-- METAS DE QUANTIDADE: "ler 100 páginas", que a pessoa vai somando -->
+            <section class="card section-card">
+
+                <div class="card-head">
+
+                    <div>
+                        <h2>Metas de quantidade</h2>
+                        <span>
+                            Páginas, exercícios, capítulos... Você soma o que já fez e o sistema mostra quanto falta.
+                            <th:block th:unless="${#lists.isEmpty(metasDeQuantidade)}">
+                                <b th:text="${quantidadeCumpridas}">1</b> de
+                                <b th:text="${#lists.size(metasDeQuantidade)}">2</b> cumpridas.
+                            </th:block>
+                        </span>
+                    </div>
+
+                    <button type="button"
+                            class="btn-main"
+                            data-editar="janelaMetaDeQuantidade"
+                            data-acao="/metas/quantidade"
+                            data-janela-titulo="Nova meta de quantidade"
+                            data-janela-botao="Criar meta">
+                        <i class="bi bi-plus-lg"></i>
+                        Nova meta
+                    </button>
+
+                </div>
+
+                <div class="empty"
+                     th:if="${#lists.isEmpty(metasDeQuantidade)}">
+                    <i class="bi bi-bullseye"></i>
+                    <b>Nenhuma meta de quantidade ainda.</b>
+                    <span>Ex.: ler 100 páginas do livro, ou resolver 50 exercícios de Cálculo.</span>
+                </div>
+
+                <ul class="meta-tempo-lista"
+                    th:unless="${#lists.isEmpty(metasDeQuantidade)}">
+
+                    <li class="meta-tempo meta-quantidade"
+                        th:each="q : ${metasDeQuantidade}"
+                        th:classappend="${q.cumprida()} ? 'meta-tempo--cumprida'">
+
+                        <div class="meta-tempo__texto">
+
+                            <b th:text="${q.titulo}">Ler o livro</b>
+
+                            <span>
+                                <strong th:text="${q.progressoTexto()}">20 de 100 páginas</strong>
+                                ·
+                                <span th:text="${q.faltaTexto()}">faltam 80</span>
+                                <th:block th:if="${q.disciplinaNome != null}">
+                                    · <span th:text="${q.disciplinaNome}">Cálculo</span>
+                                </th:block>
+                                <th:block th:if="${q.prazo != null}">
+                                    · até <span th:text="${q.prazoTexto()}">10/12/2026</span>
+                                </th:block>
+                                <span class="badge red" th:if="${q.atrasada}">Atrasada</span>
+                            </span>
+
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     th:style="'width:' + ${q.percentual()} + '%'"></div>
+                            </div>
+
+                            <div class="meta-soma">
+
+                                <form method="post"
+                                      th:action="@{/metas/quantidade/{id}/somar(id=${q.id})}">
+                                    <input type="hidden" name="valor" value="-1">
+                                    <button type="submit"
+                                            class="action-btn"
+                                            title="Tirar 1"
+                                            aria-label="Tirar 1">
+                                        <i class="bi bi-dash-lg"></i>
+                                    </button>
+                                </form>
+
+                                <form method="post"
+                                      th:action="@{/metas/quantidade/{id}/somar(id=${q.id})}">
+                                    <input type="hidden" name="valor" value="1">
+                                    <button type="submit"
+                                            class="action-btn"
+                                            title="Somar 1"
+                                            aria-label="Somar 1">
+                                        <i class="bi bi-plus-lg"></i>
+                                    </button>
+                                </form>
+
+                                <form method="post"
+                                      class="meta-soma__campo field"
+                                      th:action="@{/metas/quantidade/{id}/somar(id=${q.id})}">
+                                    <input name="valor"
+                                           type="text"
+                                           inputmode="numeric"
+                                           autocomplete="off"
+                                           placeholder="ex.: +20"
+                                           required
+                                           th:attr="aria-label='Quanto somar em ' + ${q.titulo}">
+                                    <button type="submit" class="btn-outline">Somar</button>
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                        <div class="meta-tempo__acoes">
+
+                            <button type="button"
+                                    class="action-btn"
+                                    title="Editar meta"
+                                    aria-label="Editar meta"
+                                    data-editar="janelaMetaDeQuantidade"
+                                    data-janela-titulo="Editar meta de quantidade"
+                                    data-janela-botao="Salvar alterações"
+                                    th:attr="data-acao=@{/metas/quantidade/{id}/editar(id=${q.id})},
+                                             data-campo-titulo=${q.titulo},
+                                             data-campo-unidade=${q.unidade},
+                                             data-campo-alvo=${q.alvo},
+                                             data-campo-prazo=${q.prazoCampo()},
+                                             data-campo-disciplina-id=${q.disciplinaId}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+
+                            <form method="post"
+                                  th:action="@{/metas/quantidade/{id}/excluir(id=${q.id})}"
+                                  th:attr="data-confirmar=${'Excluir a meta “' + q.titulo + '”?'}">
+                                <button type="submit"
+                                        class="action-btn"
+                                        title="Excluir meta"
+                                        aria-label="Excluir meta">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </li>
+
+                </ul>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<dialog class="janela janela--form"
+        id="janelaMetaDeTempo"
+        aria-labelledby="tituloMetaDeTempo">
+
+    <form method="post"
+          action="/metas/tempo"
+          class="janela__corpo">
+
+        <h2 class="janela__titulo" id="tituloMetaDeTempo">Editar meta de tempo</h2>
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label for="metaDisciplina">Disciplina</label>
+                <select id="metaDisciplina" name="disciplinaId">
+                    <option value="">Geral (todo o estudo)</option>
+                    <option th:each="disciplina : ${disciplinas}"
+                            th:value="${disciplina.id}"
+                            th:text="${disciplina.nome}">Disciplina</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="metaHoras">Horas por semana</label>
+                <input id="metaHoras" name="horas" type="number" min="0.5" max="168" step="0.5"
+                       inputmode="decimal" required placeholder="ex.: 10">
+            </div>
+
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-check-lg"></i>
+                <span data-rotulo-salvar>Salvar alterações</span>
+            </button>
+        </div>
+
+    </form>
+
+</dialog>
+
+<dialog class="janela janela--form"
+        id="janelaMetaDeQuantidade"
+        aria-labelledby="tituloMetaDeQuantidade">
+
+    <form method="post"
+          action="/metas/quantidade"
+          class="janela__corpo">
+
+        <h2 class="janela__titulo" id="tituloMetaDeQuantidade">Nova meta de quantidade</h2>
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label for="quantTitulo">O que você quer fazer?</label>
+                <input id="quantTitulo" name="titulo" type="text" maxlength="120" required
+                       placeholder="ex.: Ler o livro de Cálculo">
+            </div>
+
+            <div class="field">
+                <label for="quantAlvo">Quantidade</label>
+                <input id="quantAlvo" name="alvo" type="number" min="1" max="1000000" step="1"
+                       inputmode="numeric" required placeholder="ex.: 100">
+            </div>
+
+            <div class="field">
+                <label for="quantUnidade">Unidade</label>
+                <input id="quantUnidade" name="unidade" type="text" maxlength="30" required
+                       placeholder="ex.: páginas">
+            </div>
+
+            <div class="field">
+                <label for="quantPrazo">Prazo (opcional)</label>
+                <input id="quantPrazo" name="prazo" type="date">
+            </div>
+
+            <div class="field">
+                <label for="quantDisciplina">Disciplina (opcional)</label>
+                <select id="quantDisciplina" name="disciplinaId">
+                    <option value="">Nenhuma</option>
+                    <option th:each="disciplina : ${disciplinas}"
+                            th:value="${disciplina.id}"
+                            th:text="${disciplina.nome}">Disciplina</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-check-lg"></i>
+                <span data-rotulo-salvar>Criar meta</span>
+            </button>
+        </div>
+
+    </form>
+
+</dialog>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/manter-posicao.js}" defer></script>
+<script th:src="@{/js/sem-recarregar.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/janelas.js}" defer></script>
+
+</body>
+
+</html>

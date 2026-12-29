@@ -1,0 +1,27 @@
+/* Cartões de estudo */
+.estudo { display: grid; gap: 14px; }
+.estudo__progresso { margin: 0; font-size: 13px; font-weight: 800; color: var(--muted); }
+.estudo__cartao {
+    display: flex; flex-direction: column; justify-content: center; gap: 12px; width: 100%; min-height: 200px;
+    padding: 24px; box-sizing: border-box; text-align: left; font: inherit; color: inherit; cursor: pointer;
+    border: 1px solid var(--line); border-left: 6px solid var(--p);
+    border-radius: 16px; background: var(--card);
+    transition: transform 0.15s;
+}
+.estudo__cartao:hover { transform: translateY(-1px); }
+.estudo__cartao--resposta { border-left-color: var(--cor-faixa-sucesso); }
+.estudo__rotulo { font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+.estudo__texto { font-size: 20px; font-weight: 700; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.estudo__dica { color: var(--muted); }
+.estudo__acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.estudo__acoes button { justify-content: center; min-height: 48px; }
+.estudo__fim { display: grid; gap: 8px; justify-items: start; padding: 18px 0; }
+.estudo__fim p { margin: 0; color: var(--muted); }
+.estudo__contagem { font-size: 13px; color: var(--muted); font-weight: 700; }
+.estudo__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.estudo__lista li { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.estudo__lista-texto { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.estudo__lista-texto b { overflow-wrap: anywhere; }
+.estudo__lista-texto span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.estudo__lista .btn-outline { min-width: 40px; min-height: 40px; justify-content: center; padding: 8px; }
+.estudo [hidden] { display: none !important; }

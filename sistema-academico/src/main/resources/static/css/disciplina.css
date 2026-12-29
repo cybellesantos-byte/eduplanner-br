@@ -1,0 +1,451 @@
+/* Tela de uma disciplina */
+.disc-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.disc-resumo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.disc-resumo__item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+}
+
+.disc-resumo__item > span,
+.disc-resumo__item small {
+    font-size: 12px;
+    opacity: .75;
+}
+
+.disc-resumo__item strong {
+    font-size: 24px;
+    line-height: 1.1;
+}
+
+.disc-grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* O espaço entre os cartões já é o da grade */
+.disc-grade .section-card {
+    margin-top: 0;
+}
+
+.disc-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.disc-lista li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 0;
+    border-top: 1px solid var(--app-linha);
+    overflow-wrap: anywhere;
+}
+
+.disc-lista li:first-child {
+    border-top: none;
+}
+
+.disc-lista span,
+.disc-nota,
+.disc-vazio {
+    font-size: 13px;
+    opacity: .8;
+}
+
+.disc-selo {
+    align-self: flex-start;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.disc-selo--atraso {
+    background: rgba(220, 38, 38, .12);
+    color: #b91c1c;
+}
+
+@media (max-width: 800px) {
+    .disc-grade {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Nome da disciplina na lista, levando para a tela dela */
+.disciplina-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.disciplina-link:hover b,
+.disciplina-link:focus-visible b {
+    text-decoration: underline;
+}
+
+/* Os cartões seguem o mesmo desenho: título e ação em cima, conteúdo no meio, atalho embaixo */
+.disc-grade .section-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.disc-grade .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.disc-grade .section-head h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 17px;
+}
+
+.disc-criar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+/* Sem nada para mostrar: aviso centralizado numa área tracejada, em vez de um vazio */
+.disc-grade .disc-vazio {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 84px;
+    margin: 0;
+    padding: 14px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.disc-rodape {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-end;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: auto;
+    margin-bottom: -10px;
+    padding-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* Meta ocupa o cartão inteiro, sem caixa dentro de caixa */
+.disc-grade .meta-tempo-lista {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
+.disc-grade .meta-tempo {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+/* Atalho de marcar falta sem sair da tela */
+.disc-faltas-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.disc-faltas {
+    display: flex;
+    gap: 8px;
+}
+
+.disc-faltas button {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 18px;
+}
+
+.disc-faltas button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.mensagem-erro + .disc-resumo,
+.mensagem-sucesso + .disc-resumo {
+    margin-top: 16px;
+}
+
+/* Notas: uma linha por avaliação e o formulário de lançar */
+.disc-nota-peso {
+    opacity: .75;
+    white-space: nowrap;
+}
+
+.disc-notas {
+    grid-column: 1 / -1;
+}
+
+.disc-lista .disc-nota-linha {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.disc-nota-linha b {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.disc-nota-linha button {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.disc-notas__form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.disc-notas__form .field {
+    flex: 0 1 320px;
+}
+
+.disc-notas__form .field + .field {
+    flex-basis: 140px;
+}
+
+@media (max-width: 600px) {
+    .disc-notas__form .field,
+    .disc-notas__form .field + .field,
+    .disc-notas__form button {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+}
+
+.disc-notas__form button {
+    min-height: 44px;
+}
+
+/* Lista de disciplinas: o nome leva à tela da matéria, e as ações ficam juntas no fim da linha */
+.disciplina-link small {
+    display: block;
+    margin-top: 3px;
+    color: var(--p);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.disc-lancar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.data-table .faltas__valor {
+    display: block;
+    min-width: 128px;
+    text-align: center;
+}
+
+.data-table .faltas__valor b + small {
+    margin-left: 3px;
+}
+
+.data-table .faltas__valor small.faltas__situacao {
+    display: block;
+}
+
+@media (min-width: 721px) {
+    /* a célula continua sendo célula: com "flex" a linha divisória quebrava no fim */
+    .data-table--cartoes td.actions {
+        display: table-cell;
+        vertical-align: middle;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .data-table--cartoes td.actions > * {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        vertical-align: middle;
+        margin: 0 0 0 6px;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .data-table--cartoes td.actions .action-btn,
+    .data-table--cartoes td.actions .disc-lancar {
+        height: 36px;
+        min-height: 36px;
+    }
+}
+
+@media (max-width: 720px) {
+    .disc-lancar {
+        min-height: 44px;
+        margin-right: auto;
+    }
+}
+
+/* Anotação na tela da matéria: fechada mostra o começo; aberta, o texto inteiro e as ações */
+.disc-anotacao summary {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.disc-anotacao summary::-webkit-details-marker {
+    display: none;
+}
+
+.disc-lista .disc-anotacao__abrir,
+.disc-lista .disc-anotacao__fechar {
+    color: var(--p);
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 1;
+}
+
+.disc-anotacao__fechar,
+.disc-anotacao[open] .disc-anotacao__trecho,
+.disc-anotacao[open] .disc-anotacao__abrir {
+    display: none;
+}
+
+.disc-anotacao[open] .disc-anotacao__fechar {
+    display: inline;
+}
+
+.disc-anotacao__texto {
+    margin: 6px 0 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.disc-anotacao__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.disc-anotacao__acoes form {
+    margin: 0;
+}
+
+.disc-anotacao__acoes .disc-criar {
+    margin-bottom: 0;
+}
+
+/* Quanto preciso tirar */
+.disc-quanto { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 10px; }
+.disc-quanto h3 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.disc-quanto__campos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.disc-quanto .field input { width: 100%; box-sizing: border-box; min-width: 0; }
+.disc-quanto__resposta { margin: 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+.disc-quanto__resposta--bom { color: var(--cor-faixa-sucesso); }
+.disc-quanto__resposta--ruim { color: var(--cor-faixa-erro); }
+
+/* Materiais */
+.disc-materiais { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.disc-materiais li {
+    display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px;
+    border: 1px solid var(--line); border-radius: 12px;
+}
+.disc-materiais__link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.disc-materiais__link > i { flex: none; font-size: 22px; color: var(--p); }
+.disc-materiais__link span { min-width: 0; display: grid; gap: 2px; }
+.disc-materiais__link b { overflow-wrap: anywhere; }
+.disc-materiais__link small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.disc-materiais__link:hover b { text-decoration: underline; }
+.disc-materiais .btn-outline { min-width: 40px; min-height: 40px; justify-content: center; padding: 8px; }
+.disc-materiais__botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.disc-bloco-materiais { grid-column: 1 / -1; }
+
+/* Disciplinas em notebook: a tabela precisa caber sem rolar para o lado, senão "Lançar nota" some. */
+@media (min-width: 721px) and (max-width: 1400px) {
+    .data-table.data-table--materias th,
+    .data-table.data-table--materias td {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+
+    .data-table--materias .faltas__valor {
+        min-width: 92px;
+    }
+}
+
+/* Em telas menores, professor e carga horária ficam só na página da matéria. */
+@media (min-width: 721px) and (max-width: 1150px) {
+    .data-table--materias th:nth-child(2),
+    .data-table--materias th:nth-child(3),
+    .data-table--materias td:nth-child(2),
+    .data-table--materias td:nth-child(3) {
+        display: none;
+    }
+
+    /* os botões quebram em duas linhas em vez de passar da borda */
+    .data-table--materias td.actions {
+        white-space: normal;
+        width: 130px;
+    }
+
+    .data-table--materias td.actions > * {
+        margin: 2px 0 2px 4px;
+    }
+}
+
+/* Cartão do semestre: o formulário de encerrar fica afastado do texto. */
+#semestre form {
+    margin-top: 16px;
+}

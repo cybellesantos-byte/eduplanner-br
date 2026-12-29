@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Confirmar e-mail - EduPlanner</title>
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/recuperar-senha.css}"
+    >
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body>
+
+<main class="recovery-page">
+
+    <section class="recovery-wrapper">
+
+        <div class="recovery-header">
+
+            <div class="logo-area">
+
+                <div class="logo-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+
+                <h2 class="logo-name">
+                    EduPlanner
+                </h2>
+
+            </div>
+
+            <h1>
+                Confirmar e-mail
+            </h1>
+
+            <p th:text="${tela.subtitulo}">
+                Falta um passo para ativar a sua conta.
+            </p>
+
+        </div>
+
+
+        <div th:if="${!linkValido}" class="alert alert-danger">
+            <i class="bi bi-exclamation-circle-fill"></i>
+
+            <span th:text="${tela.linkInvalido}">
+                Este link é inválido ou expirou. Entre com o seu e-mail e senha para receber um novo.
+            </span>
+        </div>
+
+
+        <form th:if="${linkValido}" method="post" th:attr="action=${tela.acao}" data-envio-unico="Confirmando...">
+
+            <input type="hidden" name="token" th:value="${token}">
+
+            <button type="submit" class="btn-primary" th:text="${tela.botao}">
+                Confirmar meu e-mail
+            </button>
+
+        </form>
+
+
+        <div class="back-login">
+
+            <a href="/login">
+
+                <i class="bi bi-arrow-left"></i>
+
+                Voltar para o login
+
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script th:src="@{/js/envio-unico.js}"></script>
+
+</body>
+</html>

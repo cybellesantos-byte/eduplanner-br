@@ -1,0 +1,227 @@
+/*
+  TOKENS: a paleta e as medidas do EduPlanner, em UM lugar só.
+
+  Antes, a mesma paleta estava definida 5 vezes (global, appPages, dashboard, login e
+  recuperar-senha), cada uma com nomes diferentes (--p, --dash-primary, --color-primary,
+  --btn-color...). Agora cada cor existe aqui, uma vez, e os outros arquivos apontam
+  para ela. Para mudar o visual do sistema, é este arquivo que se edita.
+
+  Este arquivo precisa ser carregado ANTES dos outros CSS em toda tela.
+*/
+:root {
+
+    /* ------------------------------------------------------------------
+       TEMA. Estas três variáveis é que mudam de um tema para outro.
+         --matiz        : o "tom" da cor, em graus (333 = ameixa, 250 = azul, 190 = verde-azulado...)
+         --croma-marca  : quão viva é a cor da marca (1 = como a ameixa original)
+         --croma-tom    : quão tingidos são os cinzas, fundos e bordas
+       Tudo abaixo (as cores-base e as duas rampas) é calculado a partir delas.
+       ------------------------------------------------------------------ */
+    /* ------------------------------------------------------------------
+       PARAMETROS DE CADA TEMA (a única lista de números).
+       Os blocos html[data-cor=...] mais abaixo e as bolinhas do seletor de cor
+       (escolha-de-cor.css) leem daqui.
+       ------------------------------------------------------------------ */
+    --tema-ameixa-matiz: 320;
+    --tema-ameixa-croma-marca: 3.2;
+    --tema-ameixa-croma-tom: 1.5;
+    --tema-azul-matiz: 268;
+    --tema-azul-croma-marca: 3.9;
+    --tema-azul-croma-tom: 1.9;
+    --tema-verde-azulado-matiz: 200;
+    --tema-verde-azulado-croma-marca: 2.8;
+    --tema-verde-azulado-croma-tom: 1.8;
+    --tema-terracota-matiz: 45;
+    --tema-terracota-croma-marca: 3.5;
+    --tema-terracota-croma-tom: 2.0;
+    --tema-verde-musgo-matiz: 155;
+    --tema-verde-musgo-croma-marca: 3.2;
+    --tema-verde-musgo-croma-tom: 1.7;
+    --tema-rosa-matiz: 358;
+    --tema-rosa-croma-marca: 4.2;
+    --tema-rosa-croma-tom: 2.0;
+
+    /* O que vale sem nenhum tema escolhido: a ameixa. */
+    --matiz: var(--tema-ameixa-matiz);
+    --croma-marca: var(--tema-ameixa-croma-marca);
+    --croma-tom: var(--tema-ameixa-croma-tom);
+
+    /* Ilustrações são roxas: nos outros temas giram o matiz e a intensidade junto (ver abaixo).
+       No tema padrão não há filtro nenhum, então a imagem fica exatamente como é. */
+    --filtro-ilustracao: none;
+
+    /* A superfície dos cartões: branca no modo claro, um tom escuro do tema no modo escuro. */
+    --superficie: light-dark(#ffffff, oklch(0.23 calc(0.012 * var(--croma-tom)) calc(var(--matiz) + 7)));
+
+    /* ---- Marca ---- */
+    --cor-primaria: light-dark(oklch(0.51 calc(0.0429 * var(--croma-marca)) calc(var(--matiz) - 9.7)), oklch(0.62 calc(0.05 * var(--croma-marca)) calc(var(--matiz) - 9.7)));   /* era #675369 */
+    --cor-destaque: oklch(0.5644 calc(0.0499 * var(--croma-marca)) calc(var(--matiz) + 16.7));   /* era #8D6A7A */
+    --cor-apoio: oklch(0.6297 calc(0.0542 * var(--croma-marca)) calc(var(--matiz) + 16.4));   /* era #A37C8E */
+
+    /* ---- Fundos e texto base ---- */
+    --cor-fundo: light-dark(oklch(0.9568 calc(0.0066 * var(--croma-tom)) calc(var(--matiz) + 7.4)), oklch(0.1232 calc(0.0066 * var(--croma-tom)) calc(var(--matiz) + 7.4)));   /* era #F4EFF2 */
+    --cor-branco: #FFFFFF;
+    --cor-fundo-secundario: light-dark(oklch(0.9842 calc(0.0034 * var(--croma-tom)) calc(var(--matiz) - 85.1)), oklch(0.12 calc(0.0034 * var(--croma-tom)) calc(var(--matiz) - 85.1)));   /* era #F8FAFC */
+    --cor-texto-escuro: light-dark(#333333, #e9e5e9);
+    --texto-suave-claro: rgba(255, 255, 255, 0.85);
+    /* Texto discreto (rótulos, legendas): escuro o bastante para ser lido no claro. */
+    --texto-fraco: light-dark(oklch(0.52 calc(0.023 * var(--croma-tom)) calc(var(--matiz) - 0.5)), oklch(0.6944 calc(0.0214 * var(--croma-tom)) calc(var(--matiz) + 0.7)));
+
+    /* ---- Situações ---- */
+    --cor-verde: #7F9B88;
+    --cor-amarelo: #C4A269;
+    --cor-vermelho: #B36B7C;
+    --cor-faixa-erro: #C0392B;
+    --cor-faixa-sucesso: #2E8B57;
+
+    /* ---- Telas do app (appPages.css) ---- */
+    --app-fundo-suave: light-dark(oklch(0.9326 calc(0.0109 * var(--croma-tom)) calc(var(--matiz) + 6.3)), oklch(0.1474 calc(0.0109 * var(--croma-tom)) calc(var(--matiz) + 6.3)));   /* era #EEE6EB */
+    --app-linha: light-dark(oklch(0.9033 calc(0.0126 * var(--croma-tom)) calc(var(--matiz) + 4.5)), oklch(0.1767 calc(0.0126 * var(--croma-tom)) calc(var(--matiz) + 4.5)));   /* era #E5DCE2 */
+    --app-texto: light-dark(oklch(0.3473 calc(0.0218 * var(--croma-tom)) calc(var(--matiz) - 7)), oklch(0.7327 calc(0.0218 * var(--croma-tom)) calc(var(--matiz) - 7)));   /* era #403640 */
+    --app-texto-suave: light-dark(oklch(0.52 calc(0.0234 * var(--croma-tom)) calc(var(--matiz) + 0.1)), oklch(0.6958 calc(0.0234 * var(--croma-tom)) calc(var(--matiz) + 0.1)));   /* era #8A7C87 */
+    --sombra-app: 0 8px 26px oklch(0.4704 calc(0.0429 * var(--croma-marca)) calc(var(--matiz) - 9.7) / 0.08);
+
+    /* ---- Painel (dashboard.css) ---- */
+    --painel-primaria-escura: oklch(0.4128 calc(0.042 * var(--croma-marca)) calc(var(--matiz) - 14.5));   /* era #55445A */
+    --painel-suave: light-dark(oklch(0.908 calc(0.0144 * var(--croma-tom)) calc(var(--matiz) + 10.2)), oklch(0.172 calc(0.0144 * var(--croma-tom)) calc(var(--matiz) + 10.2)));   /* era #E8DDE3 */
+    --painel-suave-2: light-dark(oklch(0.9354 calc(0.0101 * var(--croma-tom)) calc(var(--matiz) + 12.4)), oklch(0.1446 calc(0.0101 * var(--croma-tom)) calc(var(--matiz) + 12.4)));   /* era #EFE7EB */
+    --painel-texto: light-dark(oklch(0.3417 calc(0.0218 * var(--croma-tom)) calc(var(--matiz) - 16.2)), oklch(0.7383 calc(0.0218 * var(--croma-tom)) calc(var(--matiz) - 16.2)));   /* era #3D3540 */
+    --painel-texto-suave: light-dark(oklch(0.52 calc(0.0225 * var(--croma-tom)) calc(var(--matiz) - 2.1)), oklch(0.6956 calc(0.0225 * var(--croma-tom)) calc(var(--matiz) - 2.1)));   /* era #8A7D88 */
+    --painel-borda: light-dark(oklch(0.9125 calc(0.0126 * var(--croma-tom)) calc(var(--matiz) + 4.5)), oklch(0.1675 calc(0.0126 * var(--croma-tom)) calc(var(--matiz) + 4.5)));   /* era #E8DFE5 */
+    --sombra-painel: 0 8px 28px oklch(0.4704 calc(0.0429 * var(--croma-marca)) calc(var(--matiz) - 9.7) / 0.08);
+    --sombra-painel-hover: 0 14px 32px oklch(0.4704 calc(0.0429 * var(--croma-marca)) calc(var(--matiz) - 9.7) / 0.13);
+
+    /* ---- Medidas e tipografia ---- */
+    --fonte-padrao: 'Nunito', sans-serif;
+    --raio-padrao: 12px;
+    --sombra-padrao: 0px 4px 15px oklch(0.4704 calc(0.0429 * var(--croma-marca)) calc(var(--matiz) - 9.7) / 0.1);
+    --transicao-padrao: all 0.3s ease;
+
+    /*
+      As cores abaixo são "quase iguais" a outras (mudam um ou dois tons) e foram mantidas
+      como estão para não alterar a aparência. Ao definir o visual novo, vale unificar:
+        --app-texto (#403640) x --painel-texto (#3D3540)
+        --app-texto-suave (#8A7C87) x --painel-texto-suave (#8A7D88)
+        --app-linha (#E5DCE2) x --painel-borda (#E8DFE5)
+        --app-fundo-suave (#EEE6EB) x --painel-suave (#E8DDE3) x --painel-suave-2 (#EFE7EB)
+    */
+
+    /* ------------------------------------------------------------------
+       RAMPAS (geradas a partir das cores que antes estavam escritas na mão).
+       O número é a luminosidade: --tom-94 é um cinza-malva bem claro, --tom-34 bem escuro.
+         --tom-*   : cinzas tingidos (fundos, bordas, textos suaves)
+         --marca-* : tons mais vivos da cor da marca
+       ------------------------------------------------------------------ */
+    --marca-74: oklch(0.74 calc(0.0305 * var(--croma-marca)) calc(var(--matiz) + 10.8));
+    --marca-54: oklch(0.54 calc(0.0447 * var(--croma-marca)) calc(var(--matiz) + 0.6));
+    --marca-52: oklch(0.52 calc(0.045 * var(--croma-marca)) calc(var(--matiz) - 1.3));
+    --marca-50: oklch(0.5 calc(0.0423 * var(--croma-marca)) calc(var(--matiz) + 0.6));
+    --marca-48: oklch(0.48 calc(0.0434 * var(--croma-marca)) calc(var(--matiz) + 1.9));
+    --marca-44: oklch(0.44 calc(0.0382 * var(--croma-marca)) calc(var(--matiz) - 8.5));
+    --marca-38: oklch(0.38 calc(0.0347 * var(--croma-marca)) calc(var(--matiz) - 10.6));
+    --marca-34: oklch(0.34 calc(0.0308 * var(--croma-marca)) calc(var(--matiz) - 20.3));
+    --tom-98: light-dark(oklch(0.98 calc(0.0041 * var(--croma-tom)) calc(var(--matiz) + 5.9)), oklch(0.12 calc(0.0041 * var(--croma-tom)) calc(var(--matiz) + 5.9)));
+    --tom-96: light-dark(oklch(0.96 calc(0.0075 * var(--croma-tom)) calc(var(--matiz) + 12.3)), oklch(0.12 calc(0.0075 * var(--croma-tom)) calc(var(--matiz) + 12.3)));
+    --tom-94: light-dark(oklch(0.94 calc(0.0109 * var(--croma-tom)) calc(var(--matiz) + 9.6)), oklch(0.14 calc(0.0109 * var(--croma-tom)) calc(var(--matiz) + 9.6)));
+    --tom-92: light-dark(oklch(0.92 calc(0.0138 * var(--croma-tom)) calc(var(--matiz) + 10)), oklch(0.16 calc(0.0138 * var(--croma-tom)) calc(var(--matiz) + 10)));
+    --tom-88: light-dark(oklch(0.88 calc(0.0144 * var(--croma-tom)) calc(var(--matiz) + 3.2)), oklch(0.2 calc(0.0144 * var(--croma-tom)) calc(var(--matiz) + 3.2)));
+    --tom-86: light-dark(oklch(0.86 calc(0.0211 * var(--croma-tom)) calc(var(--matiz) + 11.2)), oklch(0.22 calc(0.0211 * var(--croma-tom)) calc(var(--matiz) + 11.2)));
+    --tom-84: light-dark(oklch(0.84 calc(0.0265 * var(--croma-tom)) calc(var(--matiz) + 1.3)), oklch(0.24 calc(0.0265 * var(--croma-tom)) calc(var(--matiz) + 1.3)));
+    --tom-74: light-dark(oklch(0.74 calc(0.0187 * var(--croma-tom)) calc(var(--matiz) + 1.4)), oklch(0.6848 calc(0.0187 * var(--croma-tom)) calc(var(--matiz) + 1.4)));
+    --tom-72: light-dark(oklch(0.72 calc(0.0172 * var(--croma-tom)) calc(var(--matiz) - 4.1)), oklch(0.6864 calc(0.0172 * var(--croma-tom)) calc(var(--matiz) - 4.1)));
+    --tom-70: light-dark(oklch(0.7 calc(0.0215 * var(--croma-tom)) calc(var(--matiz) - 0.5)), oklch(0.688 calc(0.0215 * var(--croma-tom)) calc(var(--matiz) - 0.5)));
+    --tom-68: light-dark(oklch(0.68 calc(0.021 * var(--croma-tom)) calc(var(--matiz) - 2)), oklch(0.6896 calc(0.021 * var(--croma-tom)) calc(var(--matiz) - 2)));
+    --tom-66: light-dark(oklch(0.66 calc(0.0215 * var(--croma-tom)) calc(var(--matiz) - 0.9)), oklch(0.6912 calc(0.0215 * var(--croma-tom)) calc(var(--matiz) - 0.9)));
+    --tom-64: light-dark(oklch(0.64 calc(0.0212 * var(--croma-tom)) calc(var(--matiz) + 0.7)), oklch(0.6928 calc(0.0212 * var(--croma-tom)) calc(var(--matiz) + 0.7)));
+    --tom-62: light-dark(oklch(0.62 calc(0.0214 * var(--croma-tom)) calc(var(--matiz) + 0.7)), oklch(0.6944 calc(0.0214 * var(--croma-tom)) calc(var(--matiz) + 0.7)));
+    --tom-60: light-dark(oklch(0.6 calc(0.0253 * var(--croma-tom)) calc(var(--matiz) - 0.4)), oklch(0.696 calc(0.0253 * var(--croma-tom)) calc(var(--matiz) - 0.4)));
+    --tom-56: light-dark(oklch(0.56 calc(0.0239 * var(--croma-tom)) calc(var(--matiz) + 0.2)), oklch(0.6992 calc(0.0239 * var(--croma-tom)) calc(var(--matiz) + 0.2)));
+    --tom-54: light-dark(oklch(0.54 calc(0.0232 * var(--croma-tom)) calc(var(--matiz) - 2.1)), oklch(0.7008 calc(0.0232 * var(--croma-tom)) calc(var(--matiz) - 2.1)));
+    --tom-52: light-dark(oklch(0.52 calc(0.023 * var(--croma-tom)) calc(var(--matiz) - 3.3)), oklch(0.7024 calc(0.023 * var(--croma-tom)) calc(var(--matiz) - 3.3)));
+    --tom-50: light-dark(oklch(0.5 calc(0.0244 * var(--croma-tom)) calc(var(--matiz) + 0.2)), oklch(0.704 calc(0.0244 * var(--croma-tom)) calc(var(--matiz) + 0.2)));
+    --tom-46: light-dark(oklch(0.46 calc(0.0231 * var(--croma-tom)) calc(var(--matiz) - 4.4)), oklch(0.62 calc(0.0231 * var(--croma-tom)) calc(var(--matiz) - 4.4)));
+    --tom-38: light-dark(oklch(0.38 calc(0.0253 * var(--croma-tom)) calc(var(--matiz) - 14.6)), oklch(0.7 calc(0.0253 * var(--croma-tom)) calc(var(--matiz) - 14.6)));
+}
+
+/* ======================================================================
+   TEMAS DE COR
+   A pessoa escolhe um destes seis; a escolha vira o atributo data-cor no <html>.
+   Sem atributo (ou com "ameixa") vale o tema padrão, definido no :root acima.
+   Cada tema só diz o matiz e quão viva é a cor; o resto é calculado.
+   ====================================================================== */
+/*
+  MODO CLARO/ESCURO. As cores que mudam entre os modos estão escritas como
+  light-dark(<cor no claro>, <cor no escuro>); o navegador escolhe pelo color-scheme:
+    claro       : sempre o claro
+    escuro      : sempre o escuro
+    automatico  : o que o computador da pessoa está usando
+  As telas de fora são sempre "claro" (o servidor manda data-modo="claro" nelas).
+*/
+:root {
+    color-scheme: light;
+}
+
+html[data-modo="claro"] {
+    color-scheme: light;
+}
+
+html[data-modo="escuro"] {
+    color-scheme: dark;
+}
+
+html[data-modo="automatico"] {
+    color-scheme: light dark;
+}
+
+html[data-cor="azul"] {
+    --matiz: var(--tema-azul-matiz);
+    --croma-marca: var(--tema-azul-croma-marca);
+    --croma-tom: var(--tema-azul-croma-tom);
+}
+
+html[data-cor="verde-azulado"] {
+    --matiz: var(--tema-verde-azulado-matiz);
+    --croma-marca: var(--tema-verde-azulado-croma-marca);
+    --croma-tom: var(--tema-verde-azulado-croma-tom);
+}
+
+html[data-cor="terracota"] {
+    --matiz: var(--tema-terracota-matiz);
+    --croma-marca: var(--tema-terracota-croma-marca);
+    --croma-tom: var(--tema-terracota-croma-tom);
+}
+
+html[data-cor="verde-musgo"] {
+    --matiz: var(--tema-verde-musgo-matiz);
+    --croma-marca: var(--tema-verde-musgo-croma-marca);
+    --croma-tom: var(--tema-verde-musgo-croma-tom);
+}
+
+html[data-cor="rosa"] {
+    --matiz: var(--tema-rosa-matiz);
+    --croma-marca: var(--tema-rosa-croma-marca);
+    --croma-tom: var(--tema-rosa-croma-tom);
+}
+
+/*
+  As ilustrações são roxas. Para acompanhar o tema, giram o matiz (e a intensidade)
+  na mesma medida. No tema padrão (matiz 333) o giro é zero e nada muda.
+*/
+html:not([data-cor="ameixa"]) {
+    --filtro-ilustracao: hue-rotate(calc((var(--matiz) - 333) * 1deg)) saturate(calc(1 + (var(--croma-marca) - 1) * 0.45));
+}
+
+.bg-image {
+    filter: var(--filtro-ilustracao);
+}
+
+/* Cores das disciplinas (cadernos de anotações e escolha de cor): tom escuro no claro, suave no escuro. */
+:root {
+  --disciplina-0: light-dark(#2563eb, #7aa7ff);
+  --disciplina-1: light-dark(#0891b2, #67d8f0);
+  --disciplina-2: light-dark(#7c3aed, #b69cff);
+  --disciplina-3: light-dark(#ea580c, #ff9f5a);
+  --disciplina-4: light-dark(#db2777, #f78fc2);
+  --disciplina-5: light-dark(#16a34a, #5fd68a);
+  --disciplina-neutra: light-dark(#64748b, #a3b0c2);
+}

@@ -1,0 +1,841 @@
+/*
+  PLANEJAMENTO: a faixa dos sete dias, o dia escolhido em detalhe e o resumo da semana.
+  Só usa as cores do tema (tokens.css), então vale para as seis cores e para o modo escuro.
+*/
+
+/* ---- título e navegação entre semanas ---- */
+.plan-topo {
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.plan-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.plan-nav__titulo {
+    min-width: 170px;
+    text-align: center;
+    color: var(--app-texto);
+    font-size: 15px;
+}
+
+.plan-nav__seta {
+    padding: 8px 12px;
+}
+
+/* ---- a faixa dos sete dias ---- */
+.plan-dias {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    margin: 18px 0;
+}
+
+.plan-dia {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 6px;
+    border: 1px solid var(--app-linha);
+    border-radius: 14px;
+    background: var(--superficie);
+    color: var(--app-texto);
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.plan-dia:hover {
+    border-color: var(--cor-primaria);
+}
+
+.plan-dia:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+.plan-dia--selecionado {
+    border-color: var(--cor-primaria);
+    background: color-mix(in srgb, var(--cor-primaria) 12%, var(--superficie));
+}
+
+.plan-dia__nome {
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.plan-dia__numero {
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.plan-dia--hoje .plan-dia__numero {
+    color: var(--cor-primaria);
+}
+
+.plan-dia--hoje .plan-dia__nome::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 5px;
+    border-radius: 50%;
+    background: var(--cor-primaria);
+    vertical-align: middle;
+}
+
+.plan-dia__contagem {
+    color: var(--app-texto-suave);
+    font-size: 12px;
+}
+
+.plan-dia .barra {
+    width: calc(100% - 12px);
+    margin-top: 6px;
+}
+
+/* ---- barras de progresso (<progress>, sem estilo escrito no HTML) ---- */
+.barra {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    width: 100%;
+    height: 5px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--app-linha);
+    overflow: hidden;
+}
+
+.barra::-webkit-progress-bar {
+    background: var(--app-linha);
+    border-radius: 3px;
+}
+
+.barra::-webkit-progress-value {
+    background: var(--cor-disc, var(--cor-primaria));
+    border-radius: 3px;
+}
+
+.barra::-moz-progress-bar {
+    background: var(--cor-disc, var(--cor-primaria));
+    border-radius: 3px;
+}
+
+.barra--grande {
+    height: 8px;
+    border-radius: 4px;
+}
+
+/* ---- as seis cores das disciplinas (a mesma disciplina tem sempre a mesma) ---- */
+.cor-0 { --cor-disc: var(--cor-primaria); }
+.cor-1 { --cor-disc: oklch(0.62 0.13 150); }
+.cor-2 { --cor-disc: oklch(0.7 0.13 80); }
+.cor-3 { --cor-disc: oklch(0.62 0.15 30); }
+.cor-4 { --cor-disc: oklch(0.58 0.13 300); }
+.cor-5 { --cor-disc: oklch(0.62 0.1 200); }
+
+/* ---- dia escolhido + resumo ---- */
+.plan-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 18px;
+    align-items: start;
+}
+
+.plan-painel {
+    padding: 18px 20px;
+}
+
+.plan-painel__topo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.plan-painel__topo h2 {
+    margin: 0;
+    color: var(--app-texto);
+    font-size: 19px;
+}
+
+.plan-painel__topo p {
+    margin: 2px 0 0;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+}
+
+.plan-painel__resumo {
+    white-space: nowrap;
+}
+
+.plan-vazio {
+    margin: 0;
+    padding: 28px 0;
+    color: var(--app-texto-suave);
+    text-align: center;
+}
+
+.plan-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Colunas fixas: o círculo, o texto, as setas, editar, mover de dia e excluir. Um lugar para cada botão. */
+.plan-atividade {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) 26px 36px 36px 36px;
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px 2px;
+    border-top: 1px solid var(--app-linha);
+}
+
+.plan-marca { grid-column: 1; grid-row: 1; }
+.plan-atividade__texto { grid-column: 2; grid-row: 1; }
+.plan-ordem { grid-column: 3; grid-row: 1; }
+.plan-atividade > .action-btn { grid-column: 4; grid-row: 1; }
+.plan-atividade > .plan-mover { grid-column: 5; grid-row: 1; }
+.plan-excluir { grid-column: 6; grid-row: 1; }
+.plan-etapas { grid-column: 2 / -1; grid-row: 2; }
+
+.plan-atividade:first-child {
+    border-top: 0;
+}
+
+.plan-marca {
+    margin: 0;
+}
+
+.plan-marca__botao {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 2px solid var(--tom-70);
+    border-radius: 50%;
+    background: transparent;
+    color: transparent;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.plan-marca__botao:hover {
+    border-color: var(--cor-primaria);
+}
+
+.plan-marca__botao:focus-visible {
+    outline: 3px dashed var(--cor-primaria);
+    outline-offset: 3px;
+}
+
+.plan-atividade--feita .plan-marca__botao {
+    border-color: var(--cor-primaria);
+    background: var(--cor-primaria);
+    color: #ffffff;
+}
+
+.plan-atividade__texto {
+    flex: 1;
+    min-width: 0;
+}
+
+.plan-atividade__texto b {
+    display: block;
+    color: var(--app-texto);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.plan-atividade__texto small {
+    display: block;
+    margin-top: 2px;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+}
+
+.plan-atividade--feita .plan-atividade__texto b {
+    color: var(--app-texto-suave);
+    text-decoration: line-through;
+}
+
+.plan-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 5px;
+}
+
+.plan-atividade__texto .plan-meta small {
+    display: inline;
+    margin-top: 0;
+}
+
+/* "Começar a estudar" e "estudou 25min", na linha do horário e da disciplina */
+.plan-estudar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border: 1px solid var(--app-linha);
+    border-radius: 999px;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.plan-estudar:hover {
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+.plan-estudar:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+.plan-atividade__texto .plan-meta .plan-estudou {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--cor-primaria);
+    font-weight: 700;
+}
+
+.plan-etiqueta {
+    max-width: 100%;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cor-disc) 16%, var(--superficie));
+    color: color-mix(in srgb, var(--cor-disc) 65%, var(--app-texto));
+    font-size: 12px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.plan-atividade form {
+    margin: 0;
+}
+
+.plan-adicionar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px dashed var(--tom-70);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--app-texto-suave);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.plan-adicionar:hover {
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+/* ---- setas de subir e descer (só nas atividades sem horário) ---- */
+.plan-ordem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.plan-ordem form {
+    margin: 0;
+}
+
+.plan-ordem__seta {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.plan-ordem__seta:hover {
+    background: color-mix(in srgb, var(--cor-primaria) 12%, var(--superficie));
+    color: var(--cor-primaria);
+}
+
+.plan-ordem__seta:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 1px;
+}
+
+/* ---- etapas: a mini-lista de dentro da atividade ---- */
+.plan-etapas {
+    margin-top: 4px;
+}
+
+.plan-etapas summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.plan-etapas summary::-webkit-details-marker {
+    display: none;
+}
+
+.plan-etapas summary:hover,
+.plan-etapas[open] summary {
+    color: var(--cor-primaria);
+}
+
+.plan-etapas summary:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.plan-etapas__lista {
+    margin: 4px 0 6px;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-etapa {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+}
+
+.plan-etapa form {
+    margin: 0;
+}
+
+.plan-etapa__botao {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 2px solid var(--tom-70);
+    border-radius: 50%;
+    background: transparent;
+    color: transparent;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.plan-etapa__botao:hover {
+    border-color: var(--cor-primaria);
+}
+
+.plan-etapa__botao:focus-visible {
+    outline: 3px dashed var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+.plan-etapa--feita .plan-etapa__botao {
+    border-color: var(--cor-primaria);
+    background: var(--cor-primaria);
+    color: #ffffff;
+}
+
+.plan-etapa__titulo {
+    flex: 1;
+    min-width: 0;
+    color: var(--app-texto);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.plan-etapa--feita .plan-etapa__titulo {
+    color: var(--app-texto-suave);
+    text-decoration: line-through;
+}
+
+.plan-etapa__excluir button {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.plan-etapa__excluir button:hover {
+    color: var(--cor-primaria);
+}
+
+.plan-etapa-nova {
+    display: flex;
+    gap: 8px;
+    margin: 4px 0 6px;
+}
+
+.plan-etapa-nova input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--app-linha);
+    border-radius: 8px;
+    background: var(--superficie);
+    color: var(--app-texto);
+    font: inherit;
+    font-size: 13px;
+}
+
+.plan-etapa-nova input[type="text"]:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 1px;
+}
+
+.plan-etapa-nova .btn-outline {
+    padding: 7px 12px;
+    font-size: 13px;
+}
+
+/* ---- copiar a semana anterior ---- */
+.plan-copiar {
+    margin: 14px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--app-linha);
+}
+
+.plan-copiar .btn-outline {
+    width: 100%;
+    justify-content: center;
+}
+
+.plan-copiar small {
+    display: block;
+    margin-top: 8px;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+}
+
+/* ---- prazos de entrega das tarefas ---- */
+.plan-dia__prazo {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 4px;
+    color: var(--cor-primaria);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.plan-atividade__texto .plan-meta .plan-tarefa {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--app-texto-suave);
+}
+
+.plan-prazos {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--app-linha);
+}
+
+.plan-prazos__titulo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 4px;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.plan-prazos__lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-prazo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--app-linha);
+}
+
+.plan-prazo:first-child {
+    border-top: 0;
+}
+
+.plan-prazo__texto {
+    flex: 1;
+    min-width: 0;
+}
+
+.plan-prazo__texto b {
+    display: block;
+    color: var(--app-texto);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.plan-prazo__texto small {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-top: 4px;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+}
+
+.plan-prazo__atraso {
+    color: oklch(0.55 0.18 25);
+    font-weight: 700;
+}
+
+.plan-prazo__ok {
+    color: var(--cor-primaria);
+    font-weight: 700;
+}
+
+/* o botão "Planejar" do prazo usa o mesmo formato do "Começar a estudar" */
+button.plan-estudar {
+    flex-shrink: 0;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* ---- resumo da semana ---- */
+.plan-lateral {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.plan-resumo,
+.plan-disciplinas {
+    padding: 16px 18px;
+}
+
+.plan-resumo__rotulo {
+    margin: 0 0 8px;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+}
+
+.plan-resumo__numero {
+    margin: 0 0 10px;
+    color: var(--app-texto-suave);
+    font-size: 14px;
+}
+
+.plan-resumo__numero strong {
+    margin-right: 4px;
+    color: var(--app-texto);
+    font-size: 28px;
+}
+
+.plan-resumo__tempo {
+    margin: 10px 0 0;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+}
+
+.plan-tempo + .plan-tempo {
+    margin-top: 12px;
+}
+
+.plan-tempo__linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    color: var(--app-texto);
+    font-size: 13px;
+}
+
+.plan-tempo__linha span:last-child {
+    color: var(--app-texto-suave);
+}
+
+/* ---- telas estreitas ---- */
+@media (max-width: 1100px) {
+    .plan-grade {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .plan-dias {
+        gap: 4px;
+    }
+
+    .plan-dia {
+        padding: 8px 2px;
+        border-radius: 10px;
+    }
+
+    .plan-dia__numero {
+        font-size: 16px;
+    }
+
+    .plan-dia__contagem {
+        font-size: 11px;
+    }
+
+    .plan-nav__titulo {
+        min-width: 0;
+    }
+
+    /* no celular os três botões vão para uma linha própria: o nome da atividade fica com a largura toda */
+    .plan-atividade {
+        grid-template-columns: 24px minmax(0, 1fr) 44px 44px 44px;
+        column-gap: 8px;
+        row-gap: 6px;
+    }
+
+    .plan-atividade__texto { grid-column: 2 / -1; }
+    .plan-ordem { grid-column: 2; grid-row: 2; justify-self: start; }
+    .plan-atividade > .action-btn { grid-column: 3; grid-row: 2; }
+    .plan-atividade > .plan-mover { grid-column: 4; grid-row: 2; }
+    .plan-excluir { grid-column: 5; grid-row: 2; }
+    .plan-etapas { grid-row: 3; }
+
+}
+
+
+/* EVENTOS DA AGENDA na semana */
+
+.plan-dia__evento {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 4px;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+}
+
+.plan-evento__hora {
+    min-width: 48px;
+    color: var(--cor-primaria);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.plan-evento__acoes {
+    display: flex;
+    gap: 4px;
+}
+
+
+/* =====================================================================
+   ALVOS DE TOQUE (celular e telas de toque): mínimo de 44 x 44 px
+   ===================================================================== */
+@media (pointer: coarse), (max-width: 720px) {
+    /* as bolinhas continuam pequenas à vista; a área de toque é um quadrado de 44 px no centro delas */
+    .plan-marca__botao,
+    .plan-etapa__botao {
+        position: relative;
+    }
+
+    .plan-marca__botao::after,
+    .plan-etapa__botao::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 44px;
+        height: 44px;
+        transform: translate(-50%, -50%);
+    }
+
+    /* uma etapa por 44 px: a área de toque de uma não invade a da outra */
+    .plan-etapa {
+        min-height: 44px;
+    }
+
+    .plan-etapas summary {
+        padding-block: 10px;
+        min-height: 44px;
+        align-items: center;
+    }
+
+    .plan-adicionar,
+    input[type="text"],
+    .btn-outline {
+        min-height: 44px;
+    }
+
+    .plan-nav__seta {
+        min-width: 44px;
+    }
+}
+
+/* Janela "Mover para outro dia": os atalhos ficam em fila, quebrando linha no celular */
+.mover-atalhos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.mover-atalhos .btn-outline {
+    min-height: 44px;
+}
+
+/* O ponto de "hoje" não ocupa espaço: no celular ele caía para outra linha e desalinhava o número. */
+.plan-dia__nome {
+    position: relative;
+}
+
+.plan-dia--hoje .plan-dia__nome::after {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 1px;
+}
+
+/* Nova atividade num dia já escolhido: o campo do dia some e a disciplina ocupa a linha toda. */
+#janelaAtividade .field[hidden] {
+    display: none;
+}
+
+#janelaAtividade .field[hidden] + .field {
+    grid-column: 1 / -1;
+}

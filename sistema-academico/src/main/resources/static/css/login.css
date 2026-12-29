@@ -1,0 +1,378 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg-page: var(--cor-fundo);
+    --bg-right-panel: var(--cor-primaria);
+    --btn-color: var(--cor-apoio);
+    --btn-hover: var(--cor-destaque);
+    --btn-text: var(--cor-branco);
+    --text-muted: var(--texto-suave-claro);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+.login-page {
+    min-height: 100vh;
+}
+
+.login-wrapper {
+    background-color: var(--bg-right-panel);
+    border-radius: 24px;
+    overflow: hidden;
+    max-width: 1100px;
+    height: 700px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.18);
+}
+
+.panels-container {
+    position: relative;
+    overflow: hidden;
+}
+
+@media (min-width: 992px) {
+    .left-panel {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 50%;
+        height: 100%;
+        transition: transform 0.6s ease-in-out;
+        z-index: 1;
+        background-color: var(--cor-branco);
+    }
+
+    .right-panel {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 50%;
+        height: 100%;
+        transition: transform 0.6s ease-in-out;
+        z-index: 2;
+        background-color: var(--bg-right-panel);
+    }
+
+    .login-wrapper.sign-up-mode .left-panel {
+        transform: translateX(100%);
+    }
+
+    .login-wrapper.sign-up-mode .right-panel {
+        transform: translateX(-100%);
+    }
+}
+
+.bg-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.wave-divider {
+    position: absolute;
+    top: 0;
+    left: -200px;
+    width: 201px;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    transition: left 0.6s ease-in-out, transform 0.6s ease-in-out;
+}
+
+.wave-divider path {
+    fill: var(--bg-right-panel);
+}
+
+.login-wrapper.sign-up-mode .wave-divider {
+    left: calc(100% - 2px);
+    transform: scaleX(-1);
+}
+
+.forms-wrapper {
+    height: 600px;
+    position: relative;
+}
+
+.form-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    transition: all 0.5s ease-in-out;
+}
+
+.signup-form {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, -40%);
+}
+
+.login-form {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+}
+
+.login-wrapper.sign-up-mode .login-form {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, -60%);
+}
+
+.login-wrapper.sign-up-mode .signup-form {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+}
+
+.logo-icon {
+    width: 44px;
+    height: 44px;
+    background-color: var(--btn-color);
+    color: white;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.custom-input {
+    background-color: var(--cor-branco) !important;
+    border: 2px solid transparent !important;
+    border-radius: 12px;
+    height: 52px;
+    padding: 0.5rem 1.2rem;
+    color: var(--marca-34) !important;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.custom-input.password-input {
+    padding-right: 3rem;
+}
+
+.custom-input::placeholder {
+    color: #A0AEC0;
+}
+
+.custom-input:focus {
+    border-color: var(--btn-color) !important;
+    box-shadow: 0 0 0 4px oklch(0.6297 calc(0.0542 * var(--croma-marca)) calc(var(--matiz) + 16.4) / 0.3) !important;
+}
+
+.toggle-eye {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #A0AEC0;
+    z-index: 10;
+    font-size: 1.2rem;
+}
+
+.custom-checkbox {
+    background-color: rgba(255,255,255,0.2);
+    border: none;
+}
+
+.custom-checkbox:checked {
+    background-color: var(--btn-color);
+    border-color: var(--btn-color);
+}
+
+.custom-link {
+    transition: opacity 0.2s;
+}
+
+.custom-link:hover {
+    opacity: 1 !important;
+    text-decoration: underline !important;
+}
+
+.btn-primary {
+    background-color: var(--btn-color);
+    color: var(--btn-text);
+    border: none;
+    border-radius: 12px;
+    height: 52px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--btn-hover);
+    color: var(--btn-text);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+}
+
+.btn-social {
+    background-color: var(--cor-branco);
+    border: none;
+    border-radius: 12px;
+    height: 52px;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-social:hover {
+    background-color: var(--cor-fundo-secundario);
+    transform: translateY(-2px);
+}
+
+.divider-line {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 991px) {
+    .login-wrapper {
+        height: auto;
+        min-height: 650px;
+    }
+
+    .panels-container {
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+    }
+
+    .left-panel {
+        display: none !important;
+    }
+
+    .right-panel {
+        position: relative;
+        width: 100%;
+        height: auto;
+        min-height: 650px;
+        background-color: var(--bg-right-panel);
+    }
+
+    .wave-divider {
+        display: none;
+    }
+
+    .login-wrapper.sign-up-mode .right-panel {
+        transform: none;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Fundo das telas de entrada (login e cadastro): a ilustração sob um véu claro.
+   Antes era escrito dentro de cada página, no atributo style do body.
+   O véu é a cor de fundo do sistema com 70% de opacidade.
+   ------------------------------------------------------------------ */
+body {
+  background-image: linear-gradient(oklch(0.9568 calc(0.0066 * var(--croma-tom)) calc(var(--matiz) + 7.4) / 0.70), oklch(0.9568 calc(0.0066 * var(--croma-tom)) calc(var(--matiz) + 7.4) / 0.70)),
+                    url('/images/ilustracao-academica.webp');
+}
+
+.marca-titulo {
+  letter-spacing: -0.5px;
+}
+
+.formulario-estreito {
+  max-width: 400px;
+}
+
+/* alvo de toque: "Esqueceu sua senha?" e "Criar conta" tinham 21 px de altura */
+@media (pointer: coarse), (max-width: 720px) {
+    .custom-link {
+        display: inline-block;
+        padding: 12px 0;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Cadastro: o formulário (com a escolha de cor) é mais alto que o cartão
+   de 700 px do login. Com altura fixa e overflow escondido, o título e o
+   botão "Criar conta" ficavam cortados. Aqui o cartão cresce com o conteúdo.
+   ------------------------------------------------------------------ */
+.cadastro-wrapper {
+    height: auto;
+}
+
+.cadastro-wrapper .forms-wrapper {
+    height: auto;
+}
+
+.cadastro-wrapper .form-content {
+    position: static;
+    transform: none;
+}
+
+@media (min-width: 992px) {
+    .cadastro-wrapper .right-panel {
+        position: relative;
+        left: auto;
+        margin-left: 50%;
+        height: auto;
+        min-height: 700px;
+    }
+}
+
+/* Cores em grade de 3 x 2: com quebra automática ficavam 4 em cima e 2 embaixo, desalinhadas. */
+.cadastro-wrapper .escolha-de-cor__opcoes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 8px;
+}
+
+/* O modo claro/escuro em três botões iguais, com as cores do cartão escuro. */
+.cadastro-wrapper .escolha-de-modo__opcoes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.cadastro-wrapper .escolha-de-modo__rotulo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 46px;
+    padding: 8px 4px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 12px;
+    background: transparent;
+    color: white;
+}
+
+.cadastro-wrapper .escolha-de-modo__opcao:hover .escolha-de-modo__rotulo {
+    border-color: white;
+}
+
+.cadastro-wrapper .escolha-de-modo__opcao input:checked + .escolha-de-modo__rotulo {
+    background: white;
+    border-color: white;
+    color: var(--cor-primaria);
+}
+
+.cadastro-wrapper .escolha-de-modo__opcao input:focus-visible + .escolha-de-modo__rotulo {
+    outline: 3px dashed white;
+}
+
+/* "Ainda não tem uma conta?": o cinza do Bootstrap some no azul. */
+.text-white-50 {
+    color: var(--texto-suave-claro) !important;
+}

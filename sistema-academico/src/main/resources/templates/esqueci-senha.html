@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${titulo}">
+        Recuperar senha - EduPlanner
+    </title>
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/recuperar-senha.css}"
+    >
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body>
+
+<main class="recovery-page">
+
+    <section class="recovery-wrapper">
+
+        <div class="recovery-header">
+
+            <div class="logo-area">
+
+                <div class="logo-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+
+                <h2 class="logo-name">
+                    EduPlanner
+                </h2>
+
+            </div>
+
+            <h1>
+                Recuperar senha
+            </h1>
+
+            <p>
+                Informe o e-mail da sua conta. Se ele estiver cadastrado,
+                enviaremos um link para você criar uma nova senha.
+            </p>
+
+        </div>
+
+
+        <div
+                th:if="${erro != null}"
+                class="alert alert-danger"
+        >
+            <i class="bi bi-exclamation-circle-fill"></i>
+
+            <span th:text="${erro}">
+                Não foi possível recuperar a senha.
+            </span>
+        </div>
+
+
+        <div
+                th:if="${mensagem != null}"
+                class="alert alert-success"
+        >
+            <i class="bi bi-check-circle-fill"></i>
+
+            <span th:text="${mensagem}">
+                Se o e-mail estiver cadastrado, enviamos um link.
+            </span>
+        </div>
+
+
+        <form
+                th:if="${mensagem == null and (indisponivel == null or !indisponivel)}"
+                method="post"
+                action="/esqueci-senha"
+        >
+
+            <div class="form-group">
+
+                <label for="email">
+                    E-mail
+                </label>
+
+                <div class="input-wrapper">
+
+                    <i class="bi bi-envelope"></i>
+
+                    <input
+                            class="custom-input"
+                            id="email"
+                            name="email"
+                            type="email"
+                            placeholder="seuemail@exemplo.com"
+                            required
+                            autocomplete="email"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <button
+                    type="submit"
+                    class="btn-primary"
+            >
+                Enviar link de recuperação
+            </button>
+
+        </form>
+
+
+        <div class="back-login">
+
+            <a href="/login">
+
+                <i class="bi bi-arrow-left"></i>
+
+                Voltar para o login
+
+            </a>
+
+        </div>
+
+        <div class="security-info">
+
+            <i class="bi bi-shield-lock-fill"></i>
+
+            <span>
+                Sua nova senha deverá seguir os requisitos
+                de segurança do EduPlanner.
+            </span>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

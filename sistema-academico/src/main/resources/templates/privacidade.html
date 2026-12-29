@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacidade - EduPlanner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/privacidade.css}">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+</head>
+
+<body class="privacidade">
+
+<main>
+
+    <h1>Privacidade no EduPlanner</h1>
+    <p>Em poucas palavras: guardamos só o necessário para o sistema funcionar, não há propaganda nem rastreamento,
+        e você pode baixar ou apagar os seus dados quando quiser. Atualizado em dezembro de 2026.</p>
+
+    <h2>Quem é responsável</h2>
+    <p>O EduPlanner é um projeto acadêmico feito por Cybelle Martins.</p>
+
+    <h2>O que é guardado, e para quê</h2>
+    <ul>
+        <li><b>Nome e e-mail:</b> para criar a conta, entrar e recuperar a senha.</li>
+        <li><b>Senha:</b> só embaralhada (BCrypt). Ninguém consegue lê-la, nem quem fez o sistema.</li>
+        <li><b>O que você cadastra:</b> disciplinas, notas, faltas, tarefas, eventos, anotações, planos, metas,
+            tempo de estudo, cartões e materiais (links e PDFs), para mostrar isso a você.</li>
+        <li><b>Relatos</b> enviados pelo "Fale com a gente", com o seu nome e e-mail: são lidos por quem cuida do
+            sistema, para corrigir problemas e responder.</li>
+        <li><b>Notificações</b>, se você ligar: o endereço que o seu navegador gera para receber os avisos.</li>
+        <li><b>Endereço de internet (IP):</b> usado por pouco tempo para barrar tentativas repetidas de invasão. Os
+            serviços de hospedagem também o registram.</li>
+    </ul>
+    <p>Não pedimos CPF, telefone nem dados de pagamento. O único cookie é o que mantém você logado.</p>
+
+    <h2>Com quem os dados passam</h2>
+    <p>Não vendemos nem entregamos dados para propaganda. Para funcionar, o sistema usa estes serviços, que podem
+        ficar fora do Brasil (o banco de dados fica nos Estados Unidos):</p>
+    <ul>
+        <li><b>Render</b> (com Cloudflare): hospeda o site.</li>
+        <li><b>Supabase:</b> guarda o banco de dados.</li>
+        <li><b>Brevo:</b> envia os e-mails de confirmação e de senha.</li>
+        <li><b>GitHub:</b> guarda as cópias de segurança, trancadas com senha.</li>
+        <li><b>O serviço de avisos do seu navegador</b> (Google, Apple ou Mozilla): entrega as notificações.</li>
+        <li><b>Google Fonts e jsDelivr:</b> o seu navegador baixa deles as letras e os ícones.</li>
+    </ul>
+
+    <h2>Por quanto tempo</h2>
+    <p>Enquanto a sua conta existir. Se você <b>desativar</b> a conta, os dados continuam guardados. Se você
+        <b>excluir</b> a conta, eles são apagados na hora do banco de dados; nas cópias de segurança, somem em até
+        30 dias.</p>
+
+    <h2>Os seus direitos</h2>
+    <p>A LGPD (Lei 13.709/2018) garante que você possa ver, corrigir, baixar e apagar os seus dados. No próprio
+        sistema, em <b>Meu perfil</b>, você corrige o nome e o e-mail, baixa um arquivo com tudo o que foi
+        cadastrado (os PDFs são baixados na própria matéria) e exclui a conta.</p>
+
+    <h2>Contato</h2>
+    <p th:if="${!contato.isEmpty()}">Dúvidas ou pedidos sobre os seus dados:
+        <a th:href="'mailto:' + ${contato}" th:text="${contato}">contato</a>.</p>
+    <p th:if="${contato.isEmpty()}">Dúvidas ou pedidos sobre os seus dados: fale pelo
+        <a href="https://www.linkedin.com/in/cybelle-martins/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
+
+    <p><a href="/">Voltar para o início</a></p>
+
+</main>
+
+</body>
+</html>

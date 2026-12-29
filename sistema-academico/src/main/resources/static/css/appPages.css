@@ -1,0 +1,1580 @@
+:root {
+  --p: var(--cor-primaria);
+  --p2: var(--cor-destaque);
+  --p3: var(--cor-apoio);
+  --bg: var(--cor-fundo);
+  --card: var(--superficie);
+  --soft: var(--app-fundo-suave);
+  --line: var(--app-linha);
+  --text: var(--app-texto);
+  --muted: var(--app-texto-suave);
+  --green: var(--cor-verde);
+  --yellow: var(--cor-amarelo);
+  --red: var(--cor-vermelho);
+  --shadow: var(--sombra-app);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.app-body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+}
+
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  width: 245px;
+  min-width: 245px;
+  height: 100vh;
+  /* no celular, 100vh inclui a área atrás das barras do navegador e escondia o "Sair" */
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--tom-98);
+  border-right: 1px solid var(--line);
+  padding: 25px 16px;
+  display: flex;
+  flex-direction: column;
+  z-index: 1100;
+}
+
+.app-brand {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  padding: 0 10px 28px;
+}
+
+.brand-mark {
+  width: 41px;
+  height: 41px;
+  border-radius: 13px;
+  background: var(--p);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  box-shadow: 0 7px 18px #67536922;
+}
+
+.app-brand b {
+  display: block;
+  color: var(--p);
+  font-size: 18px;
+}
+
+.app-brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.app-sidebar nav {
+  flex: 1 0 auto;
+}
+
+.nav-caption {
+  display: block;
+  color: var(--texto-fraco);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 0 12px 8px;
+}
+
+.nav-caption.gap {
+  margin-top: 24px;
+}
+
+.app-sidebar nav a,
+.sidebar-footer a,
+.sidebar-footer button.logout {
+  height: 43px;
+  margin: 4px 0;
+  border-radius: 11px;
+  padding: 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--tom-56);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* "Sair" é um botão (envia um POST), mas tem de parecer um item do menu. */
+.sidebar-footer .form-sair {
+  margin: 0;
+}
+
+.sidebar-footer button.logout {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-sidebar nav a i,
+.sidebar-footer a i,
+.sidebar-footer button.logout i {
+  width: 18px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.app-sidebar nav a:hover,
+.sidebar-footer a:hover,
+.sidebar-footer button.logout:hover {
+  background: var(--soft);
+  color: var(--p);
+}
+
+.app-sidebar a.active {
+  background: var(--p);
+  color: white;
+  box-shadow: 0 7px 16px #67536926;
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.sidebar-footer .logout:hover {
+  background: light-dark(#f8e9ed, oklch(0.30 0.045 5));
+  color: var(--red);
+}
+
+.app-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.app-topbar {
+  height: 79px;
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 34px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.page-search {
+  height: 42px;
+  width: min(430px, 48%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 0 14px;
+  color: var(--texto-fraco);
+}
+
+.page-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.circle-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--tom-54);
+  font-size: 18px;
+}
+
+.circle-btn span {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b65d76;
+  right: 8px;
+  top: 7px;
+}
+
+.profile-mini {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+}
+
+.profile-mini small,
+.profile-mini b {
+  display: block;
+}
+
+.profile-mini b {
+  font-size: 12px;
+}
+
+.profile-mini small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.profile-mini > i {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--p), var(--p3));
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.page-content {
+  padding: 30px 34px 48px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.eyebrow {
+  display: block;
+  color: var(--p2);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  margin-bottom: 6px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: var(--p);
+  font-size: 30px;
+}
+
+.page-heading p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.btn-main,
+.btn-outline,
+.btn-danger {
+  border: 0;
+  border-radius: 11px;
+  padding: 11px 16px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-main {
+  background: var(--p);
+  color: white;
+}
+
+.btn-main:hover {
+  background: var(--p2);
+}
+
+.btn-outline {
+  background: var(--superficie);
+  color: var(--p);
+  border: 1px solid var(--line);
+}
+
+.btn-danger {
+  background: light-dark(#faedf0, oklch(0.30 0.045 5));
+  color: light-dark(#a45669, oklch(0.80 0.08 5));
+}
+
+.grid {
+  display: grid;
+  gap: 18px;
+}
+
+.grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.stat {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--p);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+
+.stat small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat strong {
+  display: block;
+  color: var(--p);
+  font-size: 25px;
+  margin: 2px 0;
+}
+
+.section-card {
+  margin-top: 18px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.card-head h2 {
+  margin: 0;
+  color: var(--p);
+  font-size: 18px;
+}
+
+.card-head span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.card-head--solo {
+  margin-bottom: 0;
+}
+
+/* O botão "Nova ..." fica dentro do cabeçalho do cartão: sem isto, o cinza do span vence o branco do botão. */
+.card-head span.btn-main {
+  color: white;
+  font-size: inherit;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.data-table th {
+  text-align: left;
+  color: var(--texto-fraco);
+  font-size: 11px;
+  letter-spacing: .7px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.data-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--tom-94);
+  color: var(--tom-46);
+}
+
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.badge {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--p);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.badge.green {
+  background: light-dark(#edf4ef, oklch(0.30 0.035 155));
+  color: light-dark(#67806f, oklch(0.80 0.07 155));
+}
+
+.badge.yellow {
+  background: light-dark(#f8f1e3, oklch(0.31 0.045 85));
+  color: light-dark(#9a7b45, oklch(0.82 0.09 85));
+}
+
+.badge.red {
+  background: light-dark(#faecef, oklch(0.30 0.045 5));
+  color: light-dark(#a4576a, oklch(0.80 0.08 5));
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.action-btn {
+  width: 31px;
+  height: 31px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--superficie);
+  color: var(--p2);
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  background: var(--soft);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+/* Aviso curto embaixo de um formulário: letra pequena e discreta, como os rótulos dos campos. */
+.form-nota {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--tom-50);
+}
+
+.field input,
+.field select,
+.field textarea {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 12px;
+  outline: 0;
+  background: var(--tom-98);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--p3);
+  box-shadow: 0 0 0 3px #a37c8e16;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.empty {
+  padding: 35px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty i {
+  font-size: 32px;
+  color: var(--p3);
+}
+
+.empty b {
+  display: block;
+  color: var(--p);
+  margin: 8px;
+}
+
+.progress-track {
+  height: 8px;
+  background: var(--tom-94);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--p), var(--p3));
+  border-radius: 20px;
+}
+
+.progress-row {
+  margin: 16px 0;
+}
+
+.progress-row .label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+
+.note-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.note-card {
+  min-height: 160px;
+  border-radius: 16px;
+  padding: 18px;
+  background: var(--superficie);
+  border: 1px solid var(--line);
+  position: relative;
+}
+
+.note-card:nth-child(3n+1) {
+  background: light-dark(#fffaf1, var(--superficie));
+}
+
+.note-card:nth-child(3n+2) {
+  background: var(--tom-98);
+}
+
+.note-card h3 {
+  margin: 0 0 8px;
+  color: var(--p);
+  font-size: 15px;
+}
+
+.note-card p {
+  font-size: 12px;
+  color: var(--tom-52);
+  line-height: 1.6;
+}
+
+.note-card small {
+  position: absolute;
+  bottom: 14px;
+  color: var(--texto-fraco);
+  font-size: 11px;
+}
+
+.goal-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.goal-ring {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: conic-gradient(var(--p) 72%, var(--tom-94) 0);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.goal-ring:after {
+  content: '72%';
+  width: 58px;
+  height: 58px;
+  background: var(--superficie);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--p);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.report-box {
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.report-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--p);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+
+.profile-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--p), var(--p3));
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.profile-header h2 {
+  margin: 0;
+  color: var(--p);
+}
+
+.profile-header p {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settings-list {
+  display: grid;
+  gap: 12px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--superficie);
+}
+
+.setting-row b {
+  display: block;
+  color: var(--p);
+  font-size: 12px;
+}
+
+.setting-row span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.switch {
+  position: relative;
+  width: 43px;
+  height: 24px;
+}
+
+.switch input {
+  display: none;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  background: var(--tom-88);
+  border-radius: 30px;
+  cursor: pointer;
+}
+
+.slider:before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: .2s;
+}
+
+.switch input:checked + .slider {
+  background: var(--p);
+}
+
+.switch input:checked + .slider:before {
+  transform: translateX(19px);
+}
+
+.toast {
+  position: fixed;
+  right: 25px;
+  bottom: 25px;
+  background: var(--p);
+  color: var(--cor-branco);
+  padding: 13px 17px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 2000;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: .25s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: none;
+}
+
+.mobile-toggle {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: var(--p);
+  font-size: 23px;
+}
+
+.mobile-overlay {
+  display: none;
+}
+
+@media (max-width: 1050px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .note-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 850px) {
+  .app-sidebar {
+    position: fixed;
+    left: -270px;
+    transition: .25s;
+  }
+  .app-sidebar.open {
+    left: 0;
+  }
+  .mobile-toggle {
+    display: block;
+  }
+  .app-topbar {
+    padding: 0 18px;
+  }
+  .page-search {
+    width: 55%;
+  }
+  .page-content {
+    padding: 24px 18px;
+  }
+  .grid-3,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .mobile-overlay.active {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #30263055;
+    z-index: 1050;
+  }
+}
+
+@media (max-width: 600px) {
+  .top-actions .profile-mini > span:not(.avatar),
+  .profile-mini > i {
+    display: none;
+  }
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .note-grid,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  /* Os cartões de números ficam 2 por linha, com o ícone em cima do texto. */
+  .grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .grid-4 .stat {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .page-heading h1 {
+    font-size: 25px;
+  }
+  .page-search {
+    display: none;
+  }
+
+}
+
+/* =========================
+   CONFIGURAÇÕES
+   ========================= */
+
+  .settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+  }
+
+  .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+
+      padding: 16px 18px;
+
+      background: var(--tom-98);
+      border: 1px solid var(--tom-94);
+      border-radius: 14px;
+
+      transition: 0.2s ease;
+  }
+
+  .setting-row:hover {
+      border-color: var(--tom-86);
+      background: var(--tom-98);
+  }
+
+  .setting-row > div {
+      min-width: 0;
+  }
+
+  .setting-row b {
+      display: block;
+
+      margin-bottom: 4px;
+
+      color: var(--p);
+
+      font-size: 14px;
+      font-weight: 800;
+  }
+
+  .setting-row span {
+      color: var(--texto-fraco);
+
+      font-size: 12px;
+      line-height: 1.45;
+  }
+
+  .setting-row .badge {
+      flex-shrink: 0;
+
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      min-width: 92px;
+
+      padding: 7px 10px;
+
+      border-radius: 999px;
+
+      background: var(--tom-94);
+
+      color: var(--marca-54);
+
+      font-size: 11px;
+      font-weight: 800;
+
+      text-align: center;
+  }
+
+  .setting-row .badge.green {
+      background: light-dark(#E6EFE9, oklch(0.30 0.035 155));
+      color: light-dark(#6D8878, oklch(0.80 0.07 155));
+  }
+
+  .setting-row .btn-outline {
+      flex-shrink: 0;
+
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+
+      min-height: 38px;
+
+      padding: 0 14px;
+
+      border: 1px solid var(--tom-86);
+      border-radius: 10px;
+
+      color: var(--marca-50);
+      background: var(--superficie);
+
+      font-size: 12px;
+      font-weight: 800;
+
+      text-decoration: none;
+
+      transition: 0.2s ease;
+  }
+
+  .setting-row .btn-outline:hover {
+      border-color: var(--cor-apoio);
+
+      color: var(--cor-branco);
+      background: var(--cor-apoio);
+
+      transform: translateY(-1px);
+  }
+
+
+  /* CARDS DE RECURSOS */
+
+  .section-card .grid .card {
+      display: block;
+
+      padding: 20px;
+
+      border: 1px solid var(--tom-94);
+      border-radius: 15px;
+
+      background: var(--tom-98);
+
+      text-decoration: none;
+
+      transition: 0.2s ease;
+  }
+
+  .section-card .grid .card:hover {
+      border-color: var(--tom-86);
+
+      background: var(--tom-96);
+
+      transform: translateY(-2px);
+
+      box-shadow: 0 8px 22px oklch(0.4704 calc(0.0429 * var(--croma-marca)) calc(var(--matiz) - 9.7) / 0.08);
+  }
+
+  .section-card .grid .card .stat-icon {
+      width: 42px;
+      height: 42px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      margin-bottom: 12px;
+
+      border-radius: 12px;
+
+      color: var(--marca-52);
+      background: var(--tom-94);
+
+      font-size: 18px;
+  }
+
+  .section-card .grid .card h3 {
+      margin: 0 0 5px;
+
+      color: var(--marca-44);
+
+      font-size: 15px;
+      font-weight: 800;
+  }
+
+  .section-card .grid .card p {
+      margin: 0;
+
+      color: var(--texto-fraco);
+
+      font-size: 12px;
+      line-height: 1.5;
+  }
+
+
+  /* BOTÃO PRINCIPAL DA CONTA */
+
+  .section-card .form-actions {
+      display: flex;
+      justify-content: flex-start;
+  }
+
+  .section-card .form-actions .btn-main {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+
+      min-height: 42px;
+
+      padding: 0 17px;
+
+      border-radius: 11px;
+
+      background: var(--cor-primaria);
+      color: var(--cor-branco);
+
+      font-size: 12px;
+      font-weight: 800;
+
+      text-decoration: none;
+
+      box-shadow: 0 7px 16px oklch(0.4704 calc(0.0429 * var(--croma-marca)) calc(var(--matiz) - 9.7) / 0.15);
+
+      transition: 0.2s ease;
+  }
+
+  .section-card .form-actions .btn-main:hover {
+      background: var(--painel-primaria-escura);
+
+      transform: translateY(-1px);
+  }
+
+
+  /* RESPONSIVO */
+
+  @media (max-width: 700px) {
+
+      .setting-row {
+          align-items: flex-start;
+          flex-direction: column;
+      }
+
+      .setting-row .badge,
+      .setting-row .btn-outline {
+          align-self: flex-start;
+      }
+  }
+
+/* ------------------------------------------------------------------
+   Mensagens de erro e de sucesso no topo das telas (antes: estilo escrito
+   dentro de cada página, repetido 14 vezes).
+   ------------------------------------------------------------------ */
+.mensagem-erro {
+  border-left: 4px solid var(--cor-faixa-erro);
+}
+
+.mensagem-sucesso {
+  border-left: 4px solid var(--cor-faixa-sucesso);
+}
+
+.mensagem-texto {
+  margin-top: 6px;
+}
+
+/* Texto pequeno de apoio logo abaixo de um item (ex.: prazo de uma meta). */
+.texto-apoio {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+/* =========================
+   JANELA FLUTUANTE (confirmações) - ver static/js/janelas.js
+   ========================= */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.janela {
+  /* O CSS global zera todas as margens; sem "margin: auto" a janela fica colada no canto. */
+  margin: auto;
+  width: min(440px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--superficie);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.janela::backdrop {
+  background: rgba(20, 16, 24, 0.55);
+}
+
+.janela__corpo {
+  padding: 24px;
+}
+
+.janela__titulo {
+  margin: 0 0 10px;
+  color: var(--p);
+  font-size: 19px;
+}
+
+.janela__texto {
+  margin: 0 0 22px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.janela__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .janela__acoes {
+    flex-direction: column-reverse;
+  }
+  .janela__acoes button {
+    justify-content: center;
+  }
+}
+
+/* Controle de faltas (- 3 de 30 +) na tela de disciplinas */
+.faltas {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.faltas form {
+  margin: 0;
+}
+
+.faltas__valor {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  line-height: 1.2;
+}
+
+.faltas__valor small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.faltas__valor small.faltas__situacao {
+  font-weight: 600;
+}
+
+/* Faltas em relação ao limite que a pessoa informou. */
+.faltas--ok .faltas__situacao {
+  color: light-dark(#67806f, oklch(0.80 0.07 155));
+}
+
+.faltas--atencao .faltas__situacao {
+  color: light-dark(#9a7b45, oklch(0.82 0.09 85));
+}
+
+.faltas--limite .faltas__situacao,
+.faltas--excedido .faltas__situacao {
+  color: light-dark(#a4576a, oklch(0.80 0.08 5));
+}
+
+.action-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Janela com formulário (edição): mais larga, e rola se não couber na tela. */
+.janela--form {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.janela--form .field,
+.janela--form .field input,
+.janela--form .field select,
+.janela--form .field textarea {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.janela--form .janela__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.janela--form .janela__titulo,
+.janela--form .janela__acoes {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .janela--form .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Botão de editar no canto do cartão da anotação (a lixeira fica no canto direito). */
+.note-card__editar {
+  position: absolute;
+  right: 52px;
+  top: 12px;
+}
+
+
+/* =====================================================================
+   TABELA DE DISCIPLINAS NO CELULAR
+   A tabela tem 735 px; num celular de 375 px sobravam 298 px de cartão, e as colunas Faltas (+/-), Status e Ações
+   ficavam fora da tela, com só uma barrinha de rolagem como pista. Até 720 px cada linha vira um cartão com
+   "rótulo: valor". Acima disso nada muda.
+   ===================================================================== */
+@media (max-width: 720px) {
+  .data-table--cartoes,
+  .data-table--cartoes tbody,
+  .data-table--cartoes tr,
+  .data-table--cartoes td {
+    display: block;
+    width: 100%;
+  }
+
+  /* os títulos das colunas saem da vista (cada célula já traz o seu rótulo), mas continuam para leitores de tela */
+  .data-table--cartoes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .data-table--cartoes tr {
+    background: var(--superficie);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 4px 14px;
+    margin-bottom: 12px;
+  }
+
+  .data-table--cartoes td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 14px;
+    text-align: right;
+  }
+
+  .data-table--cartoes td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: var(--texto-fraco);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .data-table.data-table--cartoes tr:last-child td {
+    border-bottom: 1px solid var(--tom-94);
+  }
+
+  .data-table.data-table--cartoes tr td:last-child {
+    border-bottom: 0;
+  }
+
+  /* o nome da disciplina é o título do cartão */
+  .data-table--cartoes td:first-child {
+    display: block;
+    text-align: left;
+    font-size: 16px;
+  }
+
+  .data-table--cartoes td:first-child::before {
+    display: none;
+  }
+
+  /* as ações ficam à direita, sem rótulo */
+  .data-table--cartoes td.actions {
+    justify-content: flex-end;
+  }
+
+  .data-table--cartoes td.actions::before {
+    display: none;
+  }
+
+  /* botões de ícone com 44 px, o mínimo para tocar com o dedo */
+  .data-table--cartoes .action-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+
+/* =====================================================================
+   ALVOS DE TOQUE (celular e telas de toque)
+   Para tocar com o dedo, o mínimo é 44 x 44 px. Estes ficavam em 23 a 38 px: o botão de menu (23 x 27) era o pior,
+   e é o único jeito de navegar no celular. Mouse e teclado não mudam.
+   ===================================================================== */
+@media (pointer: coarse), (max-width: 720px) {
+  .mobile-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .profile-mini {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* campos de texto e listas (tinham 40 a 42 px de altura) */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]),
+  select {
+    min-height: 44px;
+  }
+
+  /* itens do menu lateral: tinham 43 px */
+  .app-sidebar nav a,
+  .sidebar-footer a,
+  .sidebar-footer button.logout {
+    height: 44px;
+  }
+
+  /* editar, excluir, reabrir, +, - ... */
+  .action-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Perfil: depois de um erro a página volta direto no cartão, abaixo do cabeçalho fixo. */
+#senha,
+#desativar-conta {
+    scroll-margin-top: 96px;
+}
+
+/* "de 7 permitidas" e "resta 1" ficam cada um em uma linha, sem quebrar no meio. */
+.faltas__valor {
+  min-width: 96px;
+}
+
+.faltas__valor small {
+  white-space: nowrap;
+}
+
+/* Perfil: trocar a senha e desativar a conta ficam fechados até a pessoa pedir. */
+.perfil-recolhido summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.perfil-recolhido summary::-webkit-details-marker {
+  display: none;
+}
+
+.perfil-recolhido__fechar,
+.perfil-recolhido[open] .perfil-recolhido__abrir {
+  display: none;
+}
+
+.perfil-recolhido[open] .perfil-recolhido__fechar {
+  display: inline;
+  text-decoration: underline;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.perfil-recolhido[open] summary {
+  margin-bottom: 8px;
+}
+
+/* Uma cor por disciplina (tom escuro no modo claro, tom suave no escuro) */
+.cor-0 { --cor: var(--disciplina-0); }
+.cor-1 { --cor: var(--disciplina-1); }
+.cor-2 { --cor: var(--disciplina-2); }
+.cor-3 { --cor: var(--disciplina-3); }
+.cor-4 { --cor: var(--disciplina-4); }
+.cor-5 { --cor: var(--disciplina-5); }
+.cor-neutra { --cor: var(--disciplina-neutra); }
+
+/* Escolha da cor da disciplina: bolinhas com área de toque de 44 px */
+.escolha-cor {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.escolha-cor legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.escolha-cor__opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.escolha-cor label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.escolha-cor input {
+  position: absolute;
+  opacity: 0;
+}
+
+.escolha-cor span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--cor);
+}
+
+.escolha-cor .escolha-cor__auto span {
+  width: auto;
+  height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.escolha-cor input:checked + span {
+  outline: 3px solid var(--p);
+  outline-offset: 2px;
+}
+
+.escolha-cor input:focus-visible + span {
+  outline: 3px dashed var(--p);
+  outline-offset: 2px;
+}
+
+/* Troca de página sem "piscar" (navegadores que não conhecem a regra só a ignoram). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+/* Cabeçalho de cartão em tela estreita: se não couber ao lado do título, o botão ou a ordenação desce. */
+.card-head { flex-wrap: wrap; }
+.card-head > div { flex: 1 1 150px; }
+.card-head .btn-main { white-space: nowrap; }
+
+/* "Mostrar mais" no fim das listas longas (tarefas e anotações). */
+.mostrar-mais {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0 4px;
+  color: var(--texto-fraco);
+  font-size: 13px;
+}
+
+.mostrar-mais p {
+  margin: 0;
+}
+
+/* Relato recebido: mantém as quebras de linha de quem escreveu. */
+.relato-mensagem {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

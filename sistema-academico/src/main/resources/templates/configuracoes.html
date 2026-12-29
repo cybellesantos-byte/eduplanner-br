@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Configurações - EduPlanner</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/escolha-de-cor.css}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('configuracoes')}"></aside>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+
+        <div class="page-content page-content--estreito">
+
+            <div class="page-heading">
+
+                <div>
+
+                    <span class="eyebrow">PREFERÊNCIAS</span>
+
+                    <h1>Configurações</h1>
+
+                    <p>Cada mudança vale na hora e fica salva na sua conta.</p>
+
+                </div>
+
+            </div>
+
+            <!-- Confirma "Salvo" quando uma escolha é gravada (preenchido pelo autosave.js) -->
+            <div class="aviso-salvo"
+                 id="avisoSalvo"
+                 role="status"
+                 aria-live="polite"
+                 hidden></div>
+
+
+            <!-- APARÊNCIA -->
+            <section class="card section-card">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Aparência</h2>
+                        <span>Vale em qualquer computador em que você entrar.</span>
+                    </div>
+                </div>
+
+                <div class="card mensagem-sucesso section-card"
+                     th:if="${mensagemSucessoTema != null}">
+                    <strong th:text="${mensagemSucessoTema}">Cor atualizada com sucesso.</strong>
+                </div>
+
+                <div class="card mensagem-erro section-card"
+                     th:if="${erroTema != null}">
+                    <strong th:text="${erroTema}">Escolha uma cor.</strong>
+                </div>
+
+                <form method="post"
+                      action="/configuracoes/tema"
+                      class="bloco-de-escolha"
+                      data-autosave="cor">
+
+                    <div th:replace="~{templates/fragmentos/cores.html :: escolha(${temaCorAtual})}"></div>
+
+                    <noscript>
+                        <button type="submit" class="btn-main">Salvar cor</button>
+                    </noscript>
+
+                </form>
+
+                <div class="card mensagem-sucesso section-card"
+                     th:if="${mensagemSucessoModo != null}">
+                    <strong th:text="${mensagemSucessoModo}">Modo atualizado com sucesso.</strong>
+                </div>
+
+                <div class="card mensagem-erro section-card"
+                     th:if="${erroModo != null}">
+                    <strong th:text="${erroModo}">Escolha um modo.</strong>
+                </div>
+
+                <form method="post"
+                      action="/configuracoes/modo"
+                      class="bloco-de-escolha"
+                      data-autosave="modo">
+
+                    <div th:replace="~{templates/fragmentos/modos.html :: escolha(${temaModoAtual})}"></div>
+
+                    <noscript>
+                        <button type="submit" class="btn-main">Salvar modo</button>
+                    </noscript>
+
+                </form>
+
+            </section>
+
+
+            <!-- AVISOS -->
+            <section class="card section-card">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Avisos</h2>
+                        <span>O que aparece no sino do topo e o que chega como notificação.</span>
+                    </div>
+                </div>
+
+                <div class="card mensagem-sucesso section-card"
+                     th:if="${mensagemSucessoNotificacoes != null}">
+                    <strong th:text="${mensagemSucessoNotificacoes}">Preferências de aviso salvas.</strong>
+                </div>
+
+                <form method="post"
+                      action="/configuracoes/notificacoes"
+                      data-autosave="avisos">
+
+                    <div class="settings-list">
+
+                        <label class="setting-row setting-row--interruptor">
+                            <div>
+                                <b>Lembretes de tarefas</b>
+                                <span>
+                                    Avisa das tarefas atrasadas e das que vencem em até 3 dias.
+                                </span>
+                            </div>
+                            <input type="checkbox"
+                                   name="lembretesTarefas"
+                                   th:checked="${preferencias != null and preferencias.tarefas}">
+                        </label>
+
+                        <label class="setting-row setting-row--interruptor">
+                            <div>
+                                <b>Eventos</b>
+                                <span>
+                                    Avisa dos eventos de hoje e de amanhã.
+                                </span>
+                            </div>
+                            <input type="checkbox"
+                                   name="eventosAgenda"
+                                   th:checked="${preferencias != null and preferencias.eventos}">
+                        </label>
+
+                        <label class="setting-row setting-row--interruptor">
+                            <div>
+                                <b>Resumo da semana</b>
+                                <span>
+                                    Um aviso com quantas tarefas e eventos você tem até domingo.
+                                </span>
+                            </div>
+                            <input type="checkbox"
+                                   name="resumoSemanal"
+                                   th:checked="${preferencias != null and preferencias.resumo}">
+                        </label>
+
+                    </div>
+
+                    <noscript>
+                        <button type="submit" class="btn-main">Salvar avisos</button>
+                    </noscript>
+
+                </form>
+
+                <!-- NOTIFICAÇÃO NO APARELHO (push): ver static/js/push.js -->
+                <div class="aparelho" id="aparelho">
+
+                    <div>
+                        <b>Neste aparelho</b>
+
+                        <span id="aparelhoTexto">
+                            Verificando se este navegador aceita notificações...
+                        </span>
+                    </div>
+
+                    <div class="aparelho__acoes">
+                        <button type="button" class="btn-main" id="aparelhoAtivar" hidden>
+                            <i class="bi bi-bell"></i>
+                            Ativar neste aparelho
+                        </button>
+
+                        <button type="button" class="btn-outline" id="aparelhoTeste" hidden>
+                            <i class="bi bi-send"></i>
+                            Enviar teste
+                        </button>
+
+                        <button type="button" class="btn-outline" id="aparelhoDesativar" hidden>
+                            <i class="bi bi-bell-slash"></i>
+                            Desativar
+                        </button>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- INSTALAR COMO APLICATIVO: ver static/js/instalar.js -->
+            <section class="card section-card" id="instalar">
+
+                <div class="card-head">
+                    <div>
+                        <h2>Instalar como aplicativo</h2>
+                        <span>O EduPlanner ganha um ícone no celular ou no computador e abre em uma janela própria.</span>
+                    </div>
+                </div>
+
+                <div class="aparelho">
+                    <div>
+                        <b id="instalarTitulo">Como instalar</b>
+                        <span id="instalarTexto">
+                            Android (Chrome): menu ⋮ e depois "Adicionar à tela inicial" ou "Instalar app".
+                            iPhone (Safari): botão de compartilhar e depois "Adicionar à Tela de Início".
+                            Computador (Chrome ou Edge): ícone de instalar no canto da barra de endereço.
+                        </span>
+                    </div>
+                    <div class="aparelho__acoes">
+                        <button type="button" class="btn-main" id="instalarBotao" hidden>
+                            <i class="bi bi-download"></i>
+                            Instalar agora
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/manter-posicao.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/autosave.js}" defer></script>
+<script th:src="@{/js/push.js}" defer></script>
+<script th:src="@{/js/instalar.js}" defer></script>
+
+</body>
+
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Relatos recebidos - EduPlanner</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('fale-conosco')}"></aside>
+
+
+    <!-- CONTEÚDO -->
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <span class="eyebrow">ADMINISTRAÇÃO</span>
+                    <h1>Relatos recebidos</h1>
+                    <p>Os que estão abertos aparecem primeiro. Só a sua conta vê esta tela.</p>
+                </div>
+            </div>
+
+            <section class="card section-card" th:if="${#lists.isEmpty(relatos)}">
+                <div class="empty">Nenhum relato por enquanto.</div>
+            </section>
+
+            <section class="card section-card" th:each="r : ${relatos}">
+
+                <div class="card-head">
+                    <div>
+                        <h2 th:text="${tipos[r.tipo()]} + (${r.resolvido()} ? ' (resolvido)' : '')">Problema</h2>
+                        <span th:text="${r.quando()} + ' · ' + ${r.nome()}">01/01/2027 · Pessoa</span>
+                    </div>
+
+                    <form method="post"
+                          th:action="${r.resolvido()} ? @{/relatos/{id}/reabrir(id=${r.id()})} : @{/relatos/{id}/resolver(id=${r.id()})}">
+                        <button type="submit" class="btn-outline"
+                                th:text="${r.resolvido()} ? 'Reabrir' : 'Marcar como resolvido'">Marcar como resolvido</button>
+                    </form>
+                </div>
+
+                <p class="relato-mensagem"
+                   th:text="${r.mensagem()}">Mensagem</p>
+
+                <p>
+                    <a th:href="'mailto:' + ${r.email()}" th:text="${r.email()}">pessoa@exemplo.com</a>
+                    <span th:if="${r.tela() != null}" th:text="' · veio da tela ' + ${r.tela()}"></span>
+                </p>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/janelas.js}" defer></script>
+
+</body>
+
+</html>

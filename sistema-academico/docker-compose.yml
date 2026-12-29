@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: eduplanner-postgres-local
+    environment:
+      POSTGRES_DB: eduplanner_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    # "127.0.0.1:" = só ESTE computador consegue falar com o banco. Sem isso, a porta ficava aberta
+    # para a rede (Wi-Fi do café, da faculdade...) e a senha é a padrão, "postgres".
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - eduplanner_postgres_data:/var/lib/postgresql/data
+
+  # Caixa de correio de mentira, só para desenvolvimento: recebe os e-mails que
+  # o sistema "envia" e os mostra em http://localhost:8025. Nada sai para a internet.
+  # Para usar, ligue o sistema com:
+  #   MAIL_HOST=localhost  MAIL_PORT=1025  MAIL_STARTTLS=false
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: eduplanner-mailpit-local
+    # Também só neste computador: a tela do Mailpit mostra os e-mails, inclusive os links de redefinição de senha.
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  eduplanner_postgres_data:

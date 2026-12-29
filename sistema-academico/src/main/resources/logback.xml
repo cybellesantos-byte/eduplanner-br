@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Configuração dos logs.
+
+  Sem este arquivo, o logback liga TUDO no nível DEBUG: cada pedido gerava centenas
+  de linhas (conexões, pool, servidor) e o log crescia ~1,6 MB por minuto de uso.
+  Aqui o padrão é INFO (o que o sistema decide e erros), e dá para mudar sem
+  recompilar:  LOG_LEVEL=DEBUG  (ou WARN, ERROR).
+-->
+<configuration>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} -- %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Bibliotecas barulhentas ficam em WARN mesmo se o resto estiver em DEBUG. -->
+    <logger name="org.eclipse.jetty" level="WARN"/>
+    <logger name="com.zaxxer.hikari" level="WARN"/>
+    <logger name="org.thymeleaf" level="WARN"/>
+
+    <root level="${LOG_LEVEL:-INFO}">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>

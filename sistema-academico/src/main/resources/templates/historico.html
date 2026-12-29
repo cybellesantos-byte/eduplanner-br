@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Histórico - EduPlanner</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+    <link rel="stylesheet" th:href="@{/css/disciplina.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('disciplinas')}"></aside>
+
+
+    <!-- CONTEÚDO -->
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <span class="eyebrow">ORGANIZAÇÃO ACADÊMICA</span>
+                    <h1>Histórico de semestres</h1>
+                    <p>Os semestres que você encerrou, com as notas e faltas de cada matéria.</p>
+                    <p><a href="/disciplinas"><i class="bi bi-arrow-left"></i> Voltar para as disciplinas</a></p>
+                </div>
+            </div>
+
+            <div class="card section-card mensagem-erro" role="alert" th:if="${erroSemestre != null}">
+                <strong>Não foi possível concluir a ação.</strong>
+                <p class="mensagem-texto" th:text="${erroSemestre}">Erro.</p>
+            </div>
+
+            <div class="card section-card" th:if="${avisoSemestre != null}">
+                <p class="mensagem-texto" th:text="${avisoSemestre}">Pronto.</p>
+            </div>
+
+            <section class="card section-card" th:if="${#lists.isEmpty(semestres)}">
+                <div class="empty">Nenhum semestre encerrado ainda.</div>
+            </section>
+
+            <section class="card section-card" th:each="semestre : ${semestres}">
+
+                <div class="card-head">
+
+                    <div>
+                        <h2 th:text="${semestre.nome}">2026.1</h2>
+                        <span>Encerrado em <span th:text="${#temporals.format(semestre.encerradoEm, 'dd/MM/yyyy')}">01/07/2026</span></span>
+                    </div>
+
+                    <form method="post"
+                          th:action="@{/disciplinas/semestre/{id}/reabrir(id=${semestre.id})}"
+                          data-confirmar="Reabrir este semestre? As matérias dele voltam para o dia a dia. Só dá se você não tiver outro semestre aberto."
+                          data-confirmar-titulo="Reabrir semestre"
+                          data-confirmar-botao="Reabrir">
+                        <button type="submit" class="btn-outline">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Reabrir
+                        </button>
+                    </form>
+
+                </div>
+
+                <div class="empty" th:if="${#lists.isEmpty(semestre.materias)}">Sem matérias neste semestre.</div>
+
+                <div class="table-wrap" th:unless="${#lists.isEmpty(semestre.materias)}">
+                    <table class="data-table data-table--cartoes">
+                        <thead>
+                        <tr>
+                            <th>DISCIPLINA</th>
+                            <th>PROFESSOR</th>
+                            <th>MÉDIA</th>
+                            <th>FALTAS</th>
+                            <th>STATUS</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="materia : ${semestre.materias}">
+                            <td data-label="Disciplina">
+                                <a th:href="@{/disciplinas/{id}(id=${materia.id})}" th:text="${materia.nome}">Cálculo</a>
+                            </td>
+                            <td data-label="Professor" th:text="${materia.professor}">Professor</td>
+                            <td data-label="Média"
+                                th:text="${materia.mediaTexto()}">8,0</td>
+                            <td data-label="Faltas" th:text="${materia.faltasTexto()}">2 de 7 permitidas</td>
+                            <td data-label="Status" th:text="${materia.concluida ? 'Concluída' : 'Em andamento'}">Concluída</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/janelas.js}" defer></script>
+
+</body>
+
+</html>

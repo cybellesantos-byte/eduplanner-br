@@ -1,0 +1,80 @@
+# O Dependabot confere toda segunda-feira se as bibliotecas, as imagens do Docker e as actions do CI têm versão nova,
+# e abre um PR para cada grupo. Quem decide é você: o CI roda nos testes e você mescla (ou não).
+#
+# Por que isto existe: as dependências do sistema envelheceram em silêncio (Jackson, BouncyCastle e jose4j estavam
+# com falhas conhecidas, e o Netty era de 2019) porque ninguém era avisado. Com isto, o aviso vem sozinho.
+version: 2
+
+updates:
+  # Bibliotecas Java (pom.xml)
+  - package-ecosystem: maven
+    directory: /sistema-academico
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Recife
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    # Peças da mesma família sobem juntas (um PR em vez de vários que se quebram entre si).
+    groups:
+      jackson:
+        patterns:
+          - "com.fasterxml.jackson*"
+          - "tools.jackson*"
+      flyway:
+        patterns:
+          - "org.flywaydb*"
+      bibliotecas-de-teste:
+        patterns:
+          - "org.junit*"
+          - "org.mockito*"
+          - "org.testcontainers*"
+          - "com.squareup.okhttp3*"
+      plugins-do-maven:
+        patterns:
+          - "org.apache.maven.plugins*"
+    ignore:
+      # O Javalin 7 troca o Jetty 11 pelo Jetty 12 e muda a API: a migração é uma decisão (e um PR) própria,
+      # não um PR automático. Versões novas do Javalin 6 continuam chegando.
+      - dependency-name: "io.javalin:*"
+        update-types: ["version-update:semver-major"]
+
+  # Imagens do Dockerfile (maven e temurin)
+  - package-ecosystem: docker
+    directory: /sistema-academico
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Recife
+    commit-message:
+      prefix: "deps"
+
+  # Imagens do docker-compose.yml (postgres e mailpit)
+  - package-ecosystem: docker-compose
+    directory: /sistema-academico
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Recife
+    commit-message:
+      prefix: "deps"
+
+  # As actions do CI (.github/workflows). Elas ficam fixadas por SHA; o Dependabot troca o SHA e o comentário
+  # com a versão quando sai uma nova.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Recife
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns:
+          - "*"

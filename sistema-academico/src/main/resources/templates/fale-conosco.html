@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Fale com a gente - EduPlanner</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('fale-conosco')}"></aside>
+
+
+    <!-- CONTEÚDO -->
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <span class="eyebrow">AJUDE A MELHORAR</span>
+                    <h1>Fale com a gente</h1>
+                    <p>Achou um problema, quer reclamar ou tem uma ideia? Conte aqui.</p>
+                    <p th:if="${administracao}"><a href="/relatos"><i class="bi bi-inbox"></i> Ver relatos recebidos</a></p>
+                </div>
+            </div>
+
+            <div class="card section-card mensagem-erro" role="alert" th:if="${erro != null}">
+                <strong>Não foi possível enviar.</strong>
+                <p class="mensagem-texto" th:text="${erro}">Erro.</p>
+            </div>
+
+            <div class="card section-card mensagem-sucesso" role="status" th:if="${aviso != null}">
+                <strong th:text="${aviso}">Recebido, obrigado!</strong>
+            </div>
+
+            <section class="card section-card">
+
+                <form method="post" action="/fale-conosco" class="form-grid">
+
+                    <input type="hidden" name="tela" th:value="${tela}">
+
+                    <div class="field full">
+                        <label for="tipo">Tipo</label>
+                        <select id="tipo" name="tipo" required>
+                            <option value="PROBLEMA" th:selected="${tipoEscolhido == 'PROBLEMA'}">Problema (algo não funcionou)</option>
+                            <option value="RECLAMACAO" th:selected="${tipoEscolhido == 'RECLAMACAO'}">Reclamação</option>
+                            <option value="SUGESTAO" th:selected="${tipoEscolhido == 'SUGESTAO'}">Sugestão</option>
+                        </select>
+                    </div>
+
+                    <div class="field full">
+                        <label for="mensagem">Mensagem</label>
+                        <textarea id="mensagem" name="mensagem" rows="7" maxlength="2000" required
+                                  placeholder="O que aconteceu? Em qual tela? O que você esperava?"
+                                  th:text="${mensagem}"></textarea>
+                    </div>
+
+                    <p class="field full form-nota">Seu nome e e-mail vão junto, para podermos responder. Não escreva senhas aqui.</p>
+
+                    <div class="form-acao field full">
+                        <button type="submit" class="btn-main">
+                            <i class="bi bi-send"></i>
+                            Enviar
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/janelas.js}" defer></script>
+
+</body>
+
+</html>

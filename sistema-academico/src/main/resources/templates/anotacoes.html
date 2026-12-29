@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Anotações - EduPlanner</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+    <link rel="stylesheet" th:href="@{/css/anotacoes.css}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('anotacoes')}"></aside>
+
+
+    <!-- CONTEÚDO -->
+    <main class="app-main">
+
+        <!-- TOPO -->
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+
+        <div class="page-content">
+
+            <!-- CABEÇALHO -->
+            <div class="page-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        SEU CONHECIMENTO
+                    </span>
+
+                    <h1>
+                        Minhas anotações
+                    </h1>
+
+                    <p>
+                        Guarde resumos, ideias e conteúdos importantes
+                        para revisar depois.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ERRO -->
+            <div
+                    class="card section-card mensagem-erro"
+                    th:if="${erroAnotacao != null}"
+            >
+
+                <strong>
+                    Não foi possível salvar a anotação.
+                </strong>
+
+                <p class="mensagem-texto"
+                        th:text="${erroAnotacao}"
+                >
+                    Erro de validação.
+                </p>
+
+            </div>
+
+
+            <!-- SUCESSO -->
+            <div
+                    class="card section-card mensagem-sucesso"
+                    th:if="${mensagemSucessoAnotacao != null}"
+            >
+
+                <strong
+                        th:text="${mensagemSucessoAnotacao}"
+                >
+                    Anotação salva com sucesso.
+                </strong>
+
+            </div>
+
+
+            <div class="cadernos">
+
+                <!-- CADERNOS -->
+                <nav class="card section-card cadernos__lista" aria-label="Cadernos">
+                    <p class="cadernos__titulo">Cadernos</p>
+                    <a class="caderno" th:each="c : ${tela.cadernos()}"
+                       th:href="@{/anotacoes(caderno=${c.chave()})}"
+                       th:classappend="|${c.cor()} ${c.chave() == tela.aberto() ? 'aberto' : ''} ${c.chave() == 'soltas' ? 'caderno--soltas' : ''}|"
+                       th:attr="aria-current=${c.chave() == tela.aberto() ? 'page' : null}">
+                        <i th:class="|bi ${c.chave() == 'todas' ? 'bi-journals' : (c.chave() == 'soltas' ? 'bi-sticky' : 'bi-journal-text')}|"
+                           aria-hidden="true"></i>
+                        <span class="caderno__nome" th:text="${c.nome()}">Cálculo</span>
+                        <span class="caderno__quantidade" th:text="${c.quantidade()}">0</span>
+                    </a>
+                </nav>
+
+                <!-- ANOTAÇÕES DO CADERNO ABERTO -->
+                <section class="card section-card">
+
+                    <div class="caderno-topo">
+                        <h2 th:text="${tela.nome()}">Todas</h2>
+                        <button
+                            type="button"
+                            class="btn-main"
+                            data-editar="janelaEditarAnotacao"
+                            data-acao="/anotacoes"
+                            data-janela-titulo="Nova anotação"
+                            data-janela-botao="Salvar anotação"
+                            th:attr="data-campo-disciplina-id=${tela.disciplinaId()}"
+                        >
+                            <i class="bi bi-plus-lg"></i>
+                            Nova anotação
+                        </button>
+                    </div>
+
+                    <form class="caderno-busca" method="get" action="/anotacoes" role="search">
+                        <input type="hidden" name="caderno" th:value="${tela.aberto()}">
+                        <input type="search" name="busca" maxlength="100" th:value="${tela.busca()}"
+                               placeholder="Buscar neste caderno" aria-label="Buscar neste caderno">
+                        <button type="submit" class="btn-outline"><i class="bi bi-search"></i>&nbsp;Buscar</button>
+                        <a class="btn-outline" th:if="${!tela.busca().isEmpty()}"
+                           th:href="@{/anotacoes(caderno=${tela.aberto()})}">Limpar</a>
+                    </form>
+
+                    <!-- VAZIO -->
+                    <div class="empty" th:if="${#lists.isEmpty(tela.anotacoes())}">
+                        <i class="bi bi-journal-x"></i>
+                        <b th:text="${tela.busca().isEmpty() ? 'Nenhuma anotação neste caderno.' : 'Nada encontrado com essa busca.'}">
+                            Nenhuma anotação neste caderno.
+                        </b>
+                        <span th:if="${tela.busca().isEmpty()}">Clique em "Nova anotação" para começar.</span>
+                    </div>
+
+                    <!-- GRID DE ANOTAÇÕES -->
+                    <div class="note-grid" th:unless="${#lists.isEmpty(tela.anotacoes())}">
+
+                    <article
+                            class="note-card"
+                            th:each="item : ${tela.anotacoes()}"
+                            th:with="anotacao=${item.anotacao()}"
+                            th:classappend="${item.cor()}"
+                    >
+
+                        <span class="note-card__caderno" th:text="${item.caderno()}">Cálculo</span>
+
+                        <button
+                                        type="button"
+                                        class="action-btn note-card__editar"
+                                        title="Editar anotação"
+                                        aria-label="Editar anotação"
+                                        data-editar="janelaEditarAnotacao"
+                                        th:attr="data-acao=@{/anotacoes/{id}/editar(id=${anotacao.id})},
+                                                 data-campo-titulo=${anotacao.titulo},
+                                                 data-campo-conteudo=${anotacao.conteudo},
+                                                 data-campo-disciplina-id=${anotacao.disciplinaId}"
+                                >
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+
+                        <!-- EXCLUIR -->
+                        <form
+                                method="post"
+                                th:action="@{/anotacoes/{id}/excluir(id=${anotacao.id})}"
+                                th:attr="data-confirmar=${'Excluir a anotação “' + anotacao.titulo + '”? Isso não pode ser desfeito.'}"
+                                style="position:absolute; right:12px; top:12px;"
+                        >
+
+                            <input type="hidden" name="voltarCaderno" th:value="${tela.aberto()}">
+
+                            <button
+                                    type="submit"
+                                    class="action-btn"
+                                    title="Excluir anotação"
+                            >
+
+                                <i class="bi bi-trash3"></i>
+
+                            </button>
+
+                        </form>
+
+
+                        <!-- TÍTULO -->
+                        <h3 th:text="${anotacao.titulo}">
+                            Título da anotação
+                        </h3>
+
+
+                        <!-- CONTEÚDO -->
+                        <p th:text="${anotacao.conteudo}">
+                            Conteúdo da anotação.
+                        </p>
+
+
+                        <small th:text="${anotacao.dataTexto}">04/12/2026</small>
+
+                    </article>
+
+                    </div>
+
+                    <div class="mostrar-mais" th:if="${tela.ocultas() > 0}">
+                        <p th:text="|Mostrando ${#lists.size(tela.anotacoes())} de ${#lists.size(tela.anotacoes()) + tela.ocultas()}.|">Mostrando 50 de 120.</p>
+                        <a class="btn-outline"
+                           th:href="@{/anotacoes(caderno=${tela.aberto()},busca=${tela.busca().isEmpty() ? null : tela.busca()},limite=${tela.limite() + 50})}">Mostrar mais</a>
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- JANELA DE EDIÇÃO: os campos são preenchidos pelo janelas.js a partir do botão Editar -->
+<dialog class="janela janela--form"
+        id="janelaEditarAnotacao"
+        aria-labelledby="tituloEditarAnotacao">
+
+    <form method="post"
+          action="/"
+          class="janela__corpo">
+
+        <input type="hidden" name="voltarCaderno" th:value="${tela.aberto()}">
+
+        <h2 class="janela__titulo" id="tituloEditarAnotacao">Editar anotação</h2>
+
+        <div class="form-grid">
+
+            <div class="field full">
+                <label for="editTitulo">Título</label>
+                <input id="editTitulo" name="titulo" type="text" required maxlength="100">
+            </div>
+            <div class="field">
+                <label for="editDisciplinaId">Disciplina</label>
+                <select id="editDisciplinaId" name="disciplinaId">
+                    <option value="">Nenhuma disciplina</option>
+                    <option th:each="disciplina : ${disciplinas}" th:value="${disciplina.id}" th:text="${disciplina.nome}">Disciplina</option>
+                </select>
+            </div>
+            <div class="field full">
+                <label for="editConteudo">Conteúdo</label>
+                <textarea id="editConteudo" name="conteudo" required></textarea>
+            </div>
+
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-check-lg"></i>
+                <span data-rotulo-salvar>Salvar alterações</span>
+            </button>
+        </div>
+
+    </form>
+
+</dialog>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/manter-posicao.js}" defer></script>
+<script th:src="@{/js/sem-recarregar.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/janelas.js}" defer></script>
+
+</body>
+
+</html>

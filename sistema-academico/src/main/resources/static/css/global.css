@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+:root {
+    --bg-main: var(--cor-fundo);
+    --bg-card: var(--superficie);
+    --bg-secondary: var(--cor-fundo-secundario);
+    --color-primary: var(--cor-primaria);
+    --color-highlight: var(--cor-destaque);
+    --color-support: var(--cor-apoio);
+    --text-light: var(--cor-branco);
+    --text-dark: var(--cor-texto-escuro);
+    --font-family: var(--fonte-padrao);
+    --border-radius: var(--raio-padrao);
+    --shadow: var(--sombra-padrao);
+    --transition: var(--transicao-padrao);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--bg-main);
+    color: var(--color-primary);
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+}
+
+ul {
+    list-style: none;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+p {
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+.section-subtitle {
+    color: var(--color-support);
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.section-title {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    color: var(--text-light);
+    padding: 12px 28px;
+    border-radius: var(--border-radius);
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: var(--transition);
+}
+
+.btn-primary:hover {
+    background-color: var(--color-highlight);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: var(--color-primary);
+    padding: 12px 28px;
+    border-radius: var(--border-radius);
+    border: 2px solid var(--color-primary);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: var(--transition);
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-primary);
+    color: var(--text-light);
+    transform: translateY(-2px);
+}
+
+/* <small> sem tamanho próprio herdava "menor que o pai" (12 px viravam 10 px): nunca abaixo de 11 px */
+small {
+    font-size: max(11px, 0.85em);
+}

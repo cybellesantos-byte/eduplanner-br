@@ -1,0 +1,29 @@
+/* Força da senha: barrinha e uma frase. Usa a cor do texto de onde estiver, clara ou escura. */
+.regras-senha {
+    margin-top: 8px;
+    text-align: left;
+}
+
+.regras-senha__barra {
+    display: flex;
+    gap: 4px;
+}
+
+.regras-senha__barra span {
+    flex: 1;
+    height: 4px;
+    border-radius: 4px;
+    background: currentColor;
+    opacity: 0.25;
+    transition: opacity 0.2s;
+}
+
+.regras-senha__barra span.cheia {
+    opacity: 1;
+}
+
+.regras-senha p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+}

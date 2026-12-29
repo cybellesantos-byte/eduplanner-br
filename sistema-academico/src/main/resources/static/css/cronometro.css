@@ -1,0 +1,451 @@
+/*
+  CRONÔMETRO: escolher o modo e começar; o relógio grande; o histórico de hoje.
+  Só usa as cores do tema (tokens.css), então vale para as seis cores e para o modo escuro.
+*/
+
+.crono-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 18px;
+    align-items: start;
+    margin-top: 18px;
+}
+
+.crono-painel {
+    padding: 22px 24px;
+}
+
+.crono-painel h2 {
+    margin: 0 0 14px;
+    color: var(--app-texto);
+    font-size: 19px;
+}
+
+/* ---- escolher o modo ---- */
+.crono-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.crono-modos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.crono-modos legend {
+    margin-bottom: 8px;
+    padding: 0;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+}
+
+.crono-modo {
+    position: relative;
+}
+
+/* a bolinha de verdade fica escondida, mas continua acessível pelo teclado */
+.crono-modo input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+.crono-modo label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    padding: 14px;
+    border: 1px solid var(--app-linha);
+    border-radius: 14px;
+    background: var(--superficie);
+    color: var(--app-texto);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.crono-modo label i {
+    color: var(--cor-primaria);
+    font-size: 20px;
+}
+
+.crono-modo label small {
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.crono-modo input:hover + label {
+    border-color: var(--cor-primaria);
+}
+
+.crono-modo input:checked + label {
+    border-color: var(--cor-primaria);
+    background: color-mix(in srgb, var(--cor-primaria) 12%, var(--superficie));
+}
+
+.crono-modo input:focus-visible + label {
+    outline: 3px dashed var(--cor-primaria);
+    outline-offset: 3px;
+}
+
+/* Cada modo mostra só os campos dele. (Navegador sem :has() simplesmente mostra todos: nada quebra.) */
+.crono-form:not(:has(#modoRegressiva:checked)) .crono-campos--regressiva,
+.crono-form:not(:has(#modoPomodoro:checked)) .crono-campos--pomodoro {
+    display: none;
+}
+
+.crono-iniciar {
+    align-self: flex-start;
+}
+
+/* ---- atividade do Planejamento que está sendo estudada ---- */
+.crono-atividade {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--cor-primaria) 35%, var(--app-linha));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--cor-primaria) 10%, var(--superficie));
+    color: var(--app-texto);
+    font-size: 14px;
+}
+
+.crono-atividade i {
+    color: var(--cor-primaria);
+}
+
+.crono-atividade strong {
+    overflow-wrap: anywhere;
+}
+
+.crono-atividade a {
+    margin-left: auto;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+}
+
+.crono-atividade--ativa {
+    display: inline-flex;
+    justify-content: center;
+    margin: 0 0 6px;
+}
+
+/* ---- o relógio ---- */
+.crono-painel--ativo {
+    text-align: center;
+}
+
+.crono-contexto {
+    margin: 0 0 6px;
+    color: var(--app-texto-suave);
+    font-size: 14px;
+}
+
+.crono-contexto strong {
+    color: var(--app-texto);
+}
+
+.crono-fase {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cor-primaria) 14%, var(--superficie));
+    color: var(--cor-primaria);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.crono-fase__nome {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.crono-painel--pausa-pomodoro .crono-fase {
+    background: color-mix(in srgb, oklch(0.62 0.13 150) 18%, var(--superficie));
+    color: color-mix(in srgb, oklch(0.62 0.13 150) 70%, var(--app-texto));
+}
+
+.crono-relogio {
+    margin: 6px 0 4px;
+    color: var(--app-texto);
+    font-size: clamp(56px, 13vw, 104px);
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+.crono-painel--pausa-pomodoro .crono-relogio {
+    color: color-mix(in srgb, oklch(0.62 0.13 150) 70%, var(--app-texto));
+}
+
+.crono-painel--ativo[data-rodando="false"] .crono-relogio {
+    opacity: 0.55;
+}
+
+.crono-situacao {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 16px;
+    margin: 0 0 18px;
+    color: var(--app-texto-suave);
+    font-size: 14px;
+}
+
+.crono-pausado {
+    color: var(--cor-primaria);
+    font-weight: 700;
+}
+
+.crono-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.crono-acoes form {
+    margin: 0;
+}
+
+.crono-acoes .btn-main,
+.crono-acoes .btn-outline {
+    min-width: 140px;
+    justify-content: center;
+}
+
+.crono-extras {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--app-linha);
+}
+
+.crono-extras[hidden] {
+    display: none;
+}
+
+.crono-extra {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--app-linha);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--app-texto-suave);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.crono-extra[hidden] {
+    display: none;
+}
+
+.crono-extra:hover {
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+.crono-extra:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+/* ---- hoje ---- */
+.crono-hoje {
+    padding: 18px 20px;
+}
+
+.crono-hoje__rotulo {
+    margin: 0 0 6px;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+}
+
+.crono-hoje__total {
+    margin: 0 0 12px;
+    color: var(--app-texto-suave);
+    font-size: 14px;
+}
+
+.crono-hoje__total strong {
+    margin-right: 4px;
+    color: var(--app-texto);
+    font-size: 26px;
+}
+
+.crono-vazio {
+    margin: 0;
+    padding: 10px 0;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+}
+
+.crono-historico {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.crono-historico li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--app-linha);
+}
+
+.crono-historico__hora {
+    flex-shrink: 0;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.crono-historico__texto {
+    flex: 1;
+    min-width: 0;
+}
+
+.crono-historico__texto b {
+    display: block;
+    color: var(--app-texto);
+    font-size: 14px;
+}
+
+.crono-historico__texto small {
+    display: block;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.crono-historico__duracao {
+    flex-shrink: 0;
+    color: var(--app-texto);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* ---- telas estreitas ---- */
+@media (max-width: 1100px) {
+    .crono-grade {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .crono-painel {
+        padding: 18px 16px;
+    }
+
+    .crono-modos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .crono-modo label {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+    }
+
+    .crono-modo label small {
+        flex-basis: 100%;
+    }
+
+    .crono-iniciar {
+        align-self: stretch;
+        justify-content: center;
+    }
+}
+
+/* Corrigir e excluir uma sessão do histórico */
+.crono-historico li {
+    flex-wrap: wrap;
+}
+
+.crono-historico__acoes {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+}
+
+.crono-historico__acoes .action-btn {
+    width: 44px;
+    height: 44px;
+}
+
+.crono-anteriores__rotulo {
+    margin-top: 18px;
+}
+
+.crono-janela__ajuda {
+    font-size: 13px;
+    opacity: .75;
+}
+
+/* Atalhos prontos do Pomodoro */
+.crono-form .crono-atalhos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.crono-form:not(:has(#modoPomodoro:checked)) .crono-atalhos {
+    display: none;
+}
+
+.crono-atalhos .btn-outline {
+    min-height: 44px;
+}
+
+.crono-atalhos__ajuda {
+    opacity: 0.75;
+}
+
+.crono-atalhos > span {
+    flex-basis: 100%;
+}
+
+/* Histórico em duas linhas: data e duração em cima; embaixo o modo e a matéria, com largura para o nome. */
+.crono-historico li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "hora duracao"
+        "texto acoes";
+    gap: 4px 10px;
+}
+
+.crono-historico__hora { grid-area: hora; }
+.crono-historico__duracao { grid-area: duracao; justify-self: end; }
+.crono-historico__texto { grid-area: texto; }
+.crono-historico__acoes { grid-area: acoes; }
+
+.crono-historico__texto small {
+    overflow-wrap: break-word;
+}

@@ -1,0 +1,461 @@
+/*
+  TEMPO DE ESTUDO (na tela Progresso): planejado x estudado.
+  Gráficos de COLUNAS feitos só com CSS: a caixa tracejada é o planejado e a parte cheia, o estudado.
+  Só usa as cores do tema (tokens.css), então vale para as seis cores e para o modo escuro.
+*/
+
+.estudo {
+    margin-bottom: 20px;
+}
+
+.estudo__topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.estudo__topo h2 {
+    margin: 0;
+    color: var(--app-texto);
+    font-size: 20px;
+}
+
+.estudo__topo p {
+    margin: 2px 0 0;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+}
+
+.estudo__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.estudo__titulo-semana {
+    min-width: 150px;
+    text-align: center;
+    color: var(--app-texto);
+    font-size: 14px;
+}
+
+.estudo__seta {
+    padding: 8px 12px;
+}
+
+.estudo__aviso {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px dashed var(--tom-70);
+    border-radius: 10px;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+}
+
+.estudo__aviso a {
+    color: var(--cor-primaria);
+    font-weight: 700;
+}
+
+.estudo__nota {
+    margin: 12px 0 0;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+/* ---- os quatro cartões de resumo ---- */
+.estudo__resumo {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.estudo__cartao {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 16px;
+    border: 1px solid var(--app-linha);
+    border-radius: 14px;
+    background: var(--superficie);
+}
+
+.estudo__cartao small {
+    color: var(--app-texto-suave);
+    font-size: 12px;
+}
+
+.estudo__cartao small b {
+    color: var(--app-texto);
+}
+
+.estudo__cartao > strong {
+    color: var(--app-texto);
+    font-size: 24px;
+    line-height: 1.25;
+}
+
+.estudo__cartao .est-barra {
+    margin-top: 8px;
+}
+
+/* a constância: uma bolinha por dia da semana (cheia = estudou) */
+.estudo__bolinhas {
+    display: flex;
+    gap: 5px;
+    margin: 8px 0 6px;
+}
+
+.estudo__bolinhas > span {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--tom-70);
+    border-radius: 50%;
+    color: var(--app-texto-suave);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.estudo__bolinhas > .estudo__bolinha--feita {
+    border-color: var(--cor-primaria);
+    background: var(--cor-primaria);
+    color: #ffffff;
+}
+
+/* ---- blocos (cada gráfico num cartão) ---- */
+.estudo__dupla {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.estudo__bloco {
+    padding: 16px 18px;
+}
+
+/* o cartão das disciplinas tem só a altura do que mostra (não estica até o fim do gráfico ao lado) */
+.estudo__dupla > .estudo__bloco {
+    align-self: start;
+}
+
+.estudo__bloco h3 {
+    margin: 0 0 4px;
+    color: var(--app-texto);
+    font-size: 15px;
+}
+
+.estudo__legenda {
+    display: flex;
+    gap: 16px;
+    margin: 0 0 14px;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+}
+
+.est-ponto {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 5px;
+    border-radius: 3px;
+    vertical-align: -1px;
+}
+
+.est-ponto--planejado {
+    border: 1px dashed color-mix(in srgb, var(--cor-primaria) 65%, transparent);
+    background: color-mix(in srgb, var(--cor-primaria) 14%, var(--superficie));
+}
+
+.est-ponto--estudado {
+    background: var(--cor-primaria);
+}
+
+/* ---- o gráfico de colunas ---- */
+.est-plot {
+    position: relative;
+    height: 160px;
+    margin-left: 42px;
+}
+
+/* as linhas de referência (0, 1h, 2h...) com o valor escrito à esquerda */
+.est-regua {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--app-linha);
+}
+
+.est-regua:first-child {
+    border-top-color: var(--tom-70);
+}
+
+.est-regua > span {
+    position: absolute;
+    top: -8px;
+    left: -42px;
+    width: 36px;
+    white-space: nowrap;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    line-height: 16px;
+    text-align: right;
+}
+
+.est-colunas {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+}
+
+.est-coluna {
+    position: relative;
+    height: 100%;
+    border-radius: 8px 8px 0 0;
+}
+
+.est-coluna--destaque {
+    background: color-mix(in srgb, var(--cor-primaria) 8%, transparent);
+}
+
+/* a caixa tracejada = o planejado */
+.est-caixa {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: min(38px, 78%);
+    min-height: 3px;
+    transform: translateX(-50%);
+    border: 1px dashed color-mix(in srgb, var(--cor-primaria) 65%, transparent);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+    background: color-mix(in srgb, var(--cor-primaria) 14%, var(--superficie));
+}
+
+/* a parte cheia = o estudado (pode passar da caixa quando você estuda mais do que planejou) */
+.est-cheio {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: min(28px, 58%);
+    min-height: 4px;
+    transform: translateX(-50%);
+    border-radius: 5px 5px 0 0;
+    background: var(--cor-primaria);
+}
+
+/* ---- os números embaixo de cada coluna ---- */
+.est-rotulos {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin-left: 42px;
+    margin-top: 6px;
+}
+
+.est-rotulo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5px 2px 6px;
+    border-radius: 8px;
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+}
+
+.est-rotulo--destaque {
+    background: color-mix(in srgb, var(--cor-primaria) 8%, transparent);
+}
+
+.est-rotulo__nome b {
+    color: var(--app-texto);
+    font-weight: 700;
+}
+
+.est-rotulo > strong {
+    color: var(--app-texto);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.est-rotulo > em {
+    color: var(--app-texto-suave);
+    font-size: 12px;
+    font-style: normal;
+    white-space: nowrap;
+}
+
+.est-rotulo--link:hover {
+    background: color-mix(in srgb, var(--cor-primaria) 12%, transparent);
+}
+
+.est-rotulo--link:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 1px;
+}
+
+.est-grafico--semanas .est-plot {
+    height: 140px;
+}
+
+/* ---- barras de progresso (o cumprido e as disciplinas) ---- */
+.est-barra {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    width: 100%;
+    height: 8px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--app-linha);
+    overflow: hidden;
+}
+
+.est-barra::-webkit-progress-bar {
+    background: var(--app-linha);
+    border-radius: 4px;
+}
+
+.est-barra::-webkit-progress-value {
+    background: var(--cor-barra, var(--cor-primaria));
+    border-radius: 4px;
+}
+
+.est-barra::-moz-progress-bar {
+    background: var(--cor-barra, var(--cor-primaria));
+    border-radius: 4px;
+}
+
+.est-barra--estudado {
+    --cor-barra: var(--cor-primaria);
+}
+
+.est-barra--media {
+    height: 10px;
+    border-radius: 5px;
+}
+
+/* as seis cores das disciplinas (a mesma disciplina tem sempre a mesma, como no Planejamento) */
+.est-cor-0 { --cor-barra: var(--cor-primaria); }
+.est-cor-1 { --cor-barra: oklch(0.62 0.13 150); }
+.est-cor-2 { --cor-barra: oklch(0.7 0.13 80); }
+.est-cor-3 { --cor-barra: oklch(0.62 0.15 30); }
+.est-cor-4 { --cor-barra: oklch(0.58 0.13 300); }
+.est-cor-5 { --cor-barra: oklch(0.62 0.1 200); }
+
+/* ---- por disciplina ---- */
+.estudo__vazio {
+    margin: 12px 0 0;
+    color: var(--app-texto-suave);
+    font-size: 13px;
+}
+
+.estudo__disciplina {
+    margin-top: 16px;
+}
+
+.estudo__disciplina-linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    color: var(--app-texto);
+    font-size: 13px;
+}
+
+.estudo__disciplina-linha b {
+    color: var(--app-texto);
+    font-weight: 700;
+}
+
+/* ---- telas estreitas ---- */
+@media (max-width: 1000px) {
+    .estudo__resumo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .estudo__dupla {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .estudo__titulo-semana {
+        min-width: 0;
+    }
+
+    .estudo__bloco {
+        padding: 14px 12px;
+    }
+
+    .est-plot,
+    .est-grafico--semanas .est-plot {
+        height: 130px;
+        margin-left: 34px;
+    }
+
+    .est-regua > span {
+        left: -34px;
+        width: 28px;
+    }
+
+    .est-rotulos {
+        margin-left: 34px;
+    }
+
+    /* no celular, só o tempo estudado embaixo da coluna: o planejado fica na caixa e na dica */
+    .est-rotulo > em {
+        display: none;
+    }
+
+    .est-rotulo {
+        font-size: 12px;
+    }
+
+    .est-rotulo > strong {
+        font-size: 12px;
+    }
+
+    .est-caixa {
+        width: 80%;
+    }
+
+    .est-cheio {
+        width: 56%;
+    }
+
+    .estudo__cartao > strong {
+        font-size: 20px;
+    }
+}
+
+
+/* alvo de toque: as setas da semana tinham 42 x 40 px */
+@media (pointer: coarse), (max-width: 720px) {
+    .estudo__seta {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* No celular, o dia da semana e o número ficam sempre um embaixo do outro, iguais em todas as colunas. */
+@media (max-width: 600px) {
+    .est-rotulo__nome {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+}

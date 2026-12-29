@@ -1,0 +1,686 @@
+.text-center { text-align: center; }
+
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 12px 0;
+    z-index: 1000;
+    box-shadow: 0 4px 20px oklch(0.4704 calc(0.0429 * var(--croma-marca)) calc(var(--matiz) - 9.7) / 0.08);
+    border-bottom: 1px solid oklch(0.6297 calc(0.0542 * var(--croma-marca)) calc(var(--matiz) + 16.4) / 0.15);
+    transition: var(--transition);
+}
+
+.header.scrolled {
+    background-color: rgba(255, 255, 255, 0.98);
+    padding: 8px 0;
+    box-shadow: 0 6px 25px oklch(0.4704 calc(0.0429 * var(--croma-marca)) calc(var(--matiz) - 9.7) / 0.12);
+}
+
+.header__container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 35px;
+}
+
+.header__logo a {
+    display: flex;
+    align-items: center;
+}
+
+.nav-logo {
+    height: 52px;
+    width: auto;
+    object-fit: contain;
+    /* O logo é uma imagem fixa (roxa): acompanha a cor do tema como as ilustrações. */
+    filter: var(--filtro-ilustracao);
+}
+
+.header__logo h2 {
+    color: var(--color-primary);
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.header__nav ul {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+}
+
+.header__nav a {
+    font-weight: 600;
+    color: var(--color-primary);
+    font-size: 0.95rem;
+    position: relative;
+}
+
+.header__nav a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: -3px;
+    left: 0;
+    background-color: var(--color-highlight);
+    transition: var(--transition);
+}
+
+.header__nav a:hover::after {
+    width: 100%;
+}
+
+.header__actions {
+    display: flex;
+    gap: 12px;
+}
+
+.header__actions .btn-secondary,
+.header__actions .btn-primary {
+    padding: 8px 20px;
+    font-size: 0.9rem;
+    border-radius: 10px;
+}
+
+.hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-top: 140px;
+    padding-bottom: 80px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* A ilustração e o véu claro por cima dela ficam em camadas separadas, para a
+   ilustração poder acompanhar o tema (ver --filtro-ilustracao no tokens.css). */
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: url('/images/ilustracao-academica.webp') center / cover no-repeat;
+    filter: var(--filtro-ilustracao);
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, oklch(0.9568 calc(0.0066 * var(--croma-tom)) calc(var(--matiz) + 7.4) / 0.85) 100%);
+}
+
+.hero__container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+}
+
+.hero__content {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.hero__badge {
+    display: inline-block;
+    color: var(--color-primary);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.hero__title {
+    font-size: 3.5rem;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    color: var(--color-primary);
+    font-weight: 800;
+}
+
+.highlight-title {
+    color: var(--color-primary);
+    position: relative;
+}
+
+.hero__description {
+    font-size: 1.15rem;
+    color: var(--tom-38);
+    line-height: 1.6;
+    margin-bottom: 35px;
+    font-weight: 600;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hero__actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.btn-lg {
+    padding: 16px 36px;
+    font-size: 1.05rem;
+    border-radius: 14px;
+}
+
+.hero__mini-info {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--tom-38);
+    margin-bottom: 50px;
+    flex-wrap: wrap;
+}
+
+.hero__stats {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.85);
+    background-filter: blur(10px);
+    border: 1px solid oklch(0.6297 calc(0.0542 * var(--croma-marca)) calc(var(--matiz) + 16.4) / 0.2);
+    padding: 25px 40px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 10px 30px oklch(0.4704 calc(0.0429 * var(--croma-marca)) calc(var(--matiz) - 9.7) / 0.08);
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.stat-item {
+    flex: 1;
+    text-align: center;
+}
+
+.stat-item__icone {
+    display: block;
+    font-size: 1.6rem;
+    margin-bottom: 6px;
+}
+
+.stat-item p {
+    font-size: 0.9rem;
+    color: var(--color-primary);
+    font-weight: 600;
+    margin: 0;
+}
+
+.stat-divider {
+    width: 1px;
+    height: 35px;
+    background-color: oklch(0.6297 calc(0.0542 * var(--croma-marca)) calc(var(--matiz) + 16.4) / 0.3);
+    margin: 0 15px;
+}
+
+.hero-blur-circle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.circle-1 {
+    width: 300px;
+    height: 300px;
+    background-color: oklch(0.6287 calc(0.0531 * var(--croma-marca)) calc(var(--matiz) + 15.7) / 0.25);
+    top: 10%;
+    left: 5%;
+    animation: floatShape 8s ease-in-out infinite alternate;
+}
+
+.circle-2 {
+    width: 350px;
+    height: 350px;
+    background-color: oklch(0.5644 calc(0.0499 * var(--croma-marca)) calc(var(--matiz) + 16.7) / 0.2);
+    bottom: 5%;
+    right: 5%;
+    animation: floatShape 10s ease-in-out infinite alternate-reverse;
+}
+
+.floating-shape {
+    position: absolute;
+    font-size: 2.5rem;
+    z-index: 1;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.shape-book-1 {
+    top: 25%;
+    left: 12%;
+    animation: swingBook 5s ease-in-out infinite;
+}
+
+.shape-cap-1 {
+    top: 20%;
+    right: 15%;
+    animation: floatCap 6s ease-in-out infinite;
+}
+
+.shape-book-2 {
+    bottom: 20%;
+    left: 18%;
+    animation: floatCap 7s ease-in-out infinite reverse;
+}
+
+@keyframes floatShape {
+    0% {transform: translateY(0px) scale(1);}
+    100% {transform: translateY(-20px) scale(1.05);}
+}
+
+@keyframes swingBook {
+    0%, 100% {transform: rotate(-8deg);}
+    50% {transform: rotate(8deg);}
+}
+
+@keyframes floatCap {
+    0% {transform: translateY(0px) rotate(0deg);}
+    50% {transform: translateY(-15px) rotate(10deg);}
+    100% {transform: translateY(0px) rotate(0deg);}
+}
+
+.hero-card {
+    background: rgba(255, 255 255, .55);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 30px;
+    padding: 60px;
+    max-width: 700px;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+    100% { transform: translateY(0px); }
+}
+
+.float-animation {
+    animation: float 4s ease-in-out infinite;
+}
+
+.sobre {
+    background-color: var(--bg-card);
+}
+
+.modulos__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.modulo-card {
+    background-color: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid oklch(0.6297 calc(0.0542 * var(--croma-marca)) calc(var(--matiz) + 16.4) / 0.12);
+}
+
+.modulo-card__icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: var(--bg-secondary);
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+}
+
+.modulo-card h3 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--color-primary);
+    margin-bottom: 8px;
+}
+
+.modulo-card p {
+    font-size: 0.95rem;
+    color: var(--marca-44);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.demonstracao {
+    background-color: var(--bg-secondary);
+}
+
+.demo-gallery-placeholder {
+    background-color: var(--bg-card);
+    border: 2px dashed var(--color-support);
+    padding: 60px;
+    border-radius: var(--border-radius);
+    margin-top: 30px;
+    color: var(--color-support);
+    font-weight: 600;
+}
+
+.depoimentos {
+    background-color: var(--bg-main);
+}
+
+.depoimentos__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-top: 40px;
+}
+
+.depoimento-card {
+    background-color: var(--bg-card);
+    padding: 30px;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.depoimento-card p {
+    font-style: italic;
+    margin-bottom: 20px;
+}
+
+.depoimento-autor strong {
+    display: block;
+    color: var(--color-primary);
+}
+
+.depoimento-autor span {
+    font-size: 0.9rem;
+    color: var(--color-support);
+}
+
+.stars {
+    margin-top: 8px;
+}
+
+.faq {
+    background-color: var(--bg-card);
+    text-align: center;
+}
+
+.faq .container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.faq-accordion {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    text-align: left;
+}
+
+.faq-item {
+    background-color: var(--bg-secondary);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.faq-question {
+    width: 100%;
+    padding: 20px;
+    background: none;
+    border: none;
+    text-align: left;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    padding: 0 20px;
+    text-align: left;
+}
+
+.faq-item.active .faq-answer {
+    max-height: 150px;
+    padding: 0 20px 20px 20px;
+}
+
+.cta-section {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-highlight));
+    color: var(--text-light);
+    padding: 80px 0;
+}
+
+.cta-section h2, .cta-section p {
+    color: var(--text-light);
+}
+
+section {
+    padding: 120px 0;
+}
+
+.section-subtitle {
+    margin-bottom: 0.8rem;
+}
+
+.section-title {
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+}
+
+.container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 35px;
+}
+
+.footer {
+    background-color: var(--marca-38);
+    color: var(--text-light);
+    padding: 60px 35px 30px 35px;
+}
+
+.footer__container {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    align-items: start;
+}
+
+.footer__container > div:nth-child(1) {
+    text-align: left;
+}
+
+.footer__container > div:nth-child(2) {
+    text-align: center;
+}
+
+.footer__container > div:nth-child(3) {
+    text-align: right;
+}
+
+.footer h3, .footer h4 {
+    color: var(--text-light);
+    margin-bottom: 15px;
+}
+
+.footer p, .footer a {
+    color: var(--tom-84);
+    font-size: 0.95rem;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.footer a:hover {
+    color: var(--text-light);
+    text-decoration: underline;
+}
+
+/* textos e listas da página (antes eram estilos soltos dentro do HTML) */
+.sobre__texto {
+    max-width: 800px;
+    margin: 0 auto;
+    font-size: 1.1rem;
+}
+
+.modulos .section-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.faq__container {
+    max-width: 800px;
+}
+
+.cta-section__texto {
+    margin: 15px 0 25px;
+}
+
+/* =====================================================================
+   TELAS PEQUENAS
+   Até aqui o arquivo foi escrito só para tela grande: cabeçalho em uma linha, módulos em duas colunas, rodapé
+   em três. No celular (375 px) o menu do topo passava de 440 px e a página ficava mais larga que a tela.
+   ===================================================================== */
+
+@media (max-width: 900px) {
+    .modulos__grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .header__container,
+    .container {
+        padding: 0 24px;
+    }
+
+    .header__nav ul {
+        gap: 18px;
+    }
+}
+
+@media (max-width: 720px) {
+    .modulos__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .footer {
+        padding: 50px 24px 30px;
+    }
+
+    .footer__container {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .footer__container > div:nth-child(1),
+    .footer__container > div:nth-child(2),
+    .footer__container > div:nth-child(3) {
+        text-align: center;
+    }
+
+    /* links do rodapé com área de toque de pelo menos 44 px de altura */
+    .footer a {
+        padding: 12px 0;
+        margin-bottom: 0;
+    }
+
+    /* O menu de âncoras some: é uma página de rolagem única, e o espaço vale mais para "Entrar" e "Criar Conta". */
+    .header__nav {
+        display: none;
+    }
+
+    .header__container,
+    .container {
+        padding: 0 16px;
+    }
+
+    .header__actions {
+        gap: 8px;
+    }
+
+    /* mínimo de 44 px de altura para tocar com o dedo */
+    .header__actions .btn-secondary,
+    .header__actions .btn-primary {
+        padding: 12px 14px;
+        font-size: 0.85rem;
+        min-height: 44px;
+    }
+
+    .hero__title {
+        font-size: clamp(2.1rem, 9.5vw, 3.5rem);
+    }
+
+    .hero__actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .hero__actions .btn-lg {
+        padding: 14px 20px;
+        text-align: center;
+    }
+
+    .hero__mini-info {
+        gap: 8px 16px;
+    }
+
+    .hero__stats {
+        padding: 20px 12px;
+    }
+
+    /* círculos decorativos menores: eles alargavam a página */
+    .circle-1,
+    .circle-2 {
+        width: 200px;
+        height: 200px;
+    }
+}
+
+/* Instalar como aplicativo */
+.hero__instalar { margin: -10px 0 25px; }
+.hero__instalar-link {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: var(--color-primary);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.hero__instalar [hidden] { display: none; }
+.hero__instalar p { max-width: 520px; margin: 12px auto 0; color: var(--tom-38); font-size: 0.9rem; font-weight: 600; line-height: 1.6; }

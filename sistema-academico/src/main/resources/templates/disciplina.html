@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Disciplina - EduPlanner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/appPages.css}">
+    <link rel="stylesheet" th:href="@{/css/metas.css}">
+    <link rel="stylesheet" th:href="@{/css/disciplina.css}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('disciplinas')}"></aside>
+
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+        <div class="page-content">
+
+            <a class="disc-voltar" href="/disciplinas">
+                <i class="bi bi-arrow-left"></i> Disciplinas
+            </a>
+
+            <div class="page-heading">
+                <div>
+                    <span class="eyebrow">DISCIPLINA</span>
+                    <h1 th:text="${detalhe.disciplina.nome}">Cálculo</h1>
+                    <p th:if="${detalhe.disciplina.professor != null and !detalhe.disciplina.professor.isBlank()}"
+                       th:text="'Professor(a): ' + ${detalhe.disciplina.professor}">Professor(a)</p>
+                    <p th:if="${detalhe.disciplina.cargaHoraria != null}"
+                       th:text="'Carga horária: ' + ${detalhe.disciplina.cargaHoraria} + ' h'">Carga horária</p>
+                </div>
+            </div>
+
+            <div class="card section-card mensagem-erro" role="alert" th:if="${erro != null}">
+                <strong th:text="${erro}">Erro.</strong>
+            </div>
+            <div class="card section-card mensagem-sucesso" role="status" th:if="${aviso != null}">
+                <strong th:text="${aviso}">Salvo.</strong>
+            </div>
+
+            <!-- RESUMO -->
+            <section class="disc-resumo" aria-label="Resumo da disciplina" data-atualiza="resumo">
+                <div class="card disc-resumo__item">
+                    <span th:text="${#lists.isEmpty(notas) ? 'Média' : 'Média parcial'}">Média</span>
+                    <strong th:text="${detalhe.disciplina.media != null ? detalhe.disciplina.mediaTexto() : '—'}">8,5</strong>
+                </div>
+                <div class="card disc-resumo__item">
+                    <span>Frequência</span>
+                    <strong th:text="${detalhe.disciplina.percentualFrequencia != null ? #numbers.formatDecimal(detalhe.disciplina.percentualFrequencia, 1, 1) + '%' : '—'}">92%</strong>
+                </div>
+                <div class="card disc-resumo__item">
+                    <span>Faltas</span>
+                    <div class="disc-faltas-linha" th:attr="data-total-aulas=${detalhe.disciplina.totalAulas}">
+                    <strong><span data-faltas th:text="${detalhe.disciplina.faltas}">2</span><th:block
+                            th:if="${detalhe.disciplina.faltasPermitidas != null}"
+                            th:text="' de ' + ${detalhe.disciplina.faltasPermitidas}"> de 7</th:block></strong>
+                    <div class="disc-faltas">
+                        <form method="post" th:action="@{/disciplinas/{id}/faltas(id=${detalhe.disciplina.id})}" data-falta>
+                            <input type="hidden" name="acao" value="menos">
+                            <input type="hidden" name="voltarDisciplina" th:value="${detalhe.disciplina.id}">
+                            <button type="submit" class="btn-outline" aria-label="Tirar uma falta"
+                                    th:disabled="${detalhe.disciplina.faltas == 0}">−</button>
+                        </form>
+                        <form method="post" th:action="@{/disciplinas/{id}/faltas(id=${detalhe.disciplina.id})}" data-falta>
+                            <input type="hidden" name="acao" value="mais">
+                            <input type="hidden" name="voltarDisciplina" th:value="${detalhe.disciplina.id}">
+                            <button type="submit" class="btn-outline" aria-label="Marcar uma falta"
+                                    th:disabled="${detalhe.disciplina.faltas >= detalhe.disciplina.totalAulas}">+</button>
+                        </form>
+                    </div>
+                    </div>
+                    <small th:if="${detalhe.disciplina.faltasPermitidas != null}"
+                           th:text="${detalhe.disciplina.situacaoFaltas.texto()}">Dentro do limite</small>
+                </div>
+                <div class="card disc-resumo__item">
+                    <span>Estudado na semana</span>
+                    <strong th:text="${detalhe.estudadoNaSemanaTexto()}">2h</strong>
+                </div>
+            </section>
+
+            <div class="disc-grade">
+
+                <!-- NOTAS -->
+                <section class="card section-card disc-notas" id="notas">
+                    <div class="section-head">
+                        <h2><i class="bi bi-award" aria-hidden="true"></i> Notas</h2>
+                    </div>
+                    <p class="disc-vazio" th:if="${#lists.isEmpty(notas)}">
+                        Lance cada nota quando receber (prova, trabalho...). A média é calculada sozinha.
+                    </p>
+                    <ul class="disc-lista" th:unless="${#lists.isEmpty(notas)}">
+                        <li class="disc-nota-linha" th:each="n : ${notas}">
+                            <b th:text="${n.descricao()}">Prova 1</b>
+                            <small class="disc-nota-peso" th:if="${n.temPesoDiferente()}" th:text="|peso ${n.pesoTexto()}|">peso 2</small>
+                            <strong th:text="${n.valorTexto()}">8,0</strong>
+                            <form method="post"
+                                  th:action="@{/disciplinas/{id}/notas/{nota}/excluir(id=${detalhe.disciplina.id},nota=${n.id()})}"
+                                  th:attr="data-confirmar=|Excluir a nota de ${n.descricao()}?|">
+                                <button type="submit" class="btn-outline"
+                                        th:attr="aria-label=|Excluir a nota de ${n.descricao()}|">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                    <p class="disc-nota" th:unless="${#lists.isEmpty(notas)}">
+                        Média das notas lançadas, levando em conta o peso de cada uma.
+                    </p>
+                    <!-- QUANTO PRECISO TIRAR -->
+                    <form class="disc-quanto" data-quanto th:if="${!#lists.isEmpty(notas)}"
+                          th:attr="data-soma=${somaDasNotas},data-pesos=${somaDosPesos}">
+                        <h3><i class="bi bi-bullseye" aria-hidden="true"></i> Quanto preciso tirar?</h3>
+                        <div class="disc-quanto__campos">
+                            <div class="field">
+                                <label for="quantoMeta">Média que quero</label>
+                                <input id="quantoMeta" type="text" inputmode="decimal" value="7" data-quanto-meta>
+                            </div>
+                            <div class="field">
+                                <label for="quantoFaltam">Avaliações que faltam</label>
+                                <input id="quantoFaltam" type="text" inputmode="numeric" placeholder="Ex.: 2" data-quanto-faltam>
+                            </div>
+                            <div class="field">
+                                <label for="quantoPeso">Peso de cada uma</label>
+                                <input id="quantoPeso" type="text" inputmode="decimal" value="1" data-quanto-peso>
+                            </div>
+                        </div>
+                        <p class="disc-quanto__resposta" data-quanto-resposta aria-live="polite">Preencha a média que você quer e quantas avaliações ainda faltam.</p>
+                    </form>
+                    <form method="post" class="disc-notas__form"
+                          th:action="@{/disciplinas/{id}/notas(id=${detalhe.disciplina.id})}">
+                        <div class="field">
+                            <label for="notaDescricao">Avaliação</label>
+                            <input id="notaDescricao" name="descricao" type="text" required maxlength="60"
+                                   placeholder="Ex.: Prova 1">
+                        </div>
+                        <div class="field">
+                            <label for="notaValor">Nota (0 a 10)</label>
+                            <input id="notaValor" name="valor" type="text" inputmode="decimal" required
+                                   pattern="(10([.,]0{1,2})?|[0-9]([.,][0-9]{1,2})?)" title="Um número de 0 a 10"
+                                   placeholder="8,5">
+                        </div>
+                        <div class="field">
+                            <label for="notaPeso">Peso <small>(opcional)</small></label>
+                            <input id="notaPeso" name="peso" type="text" inputmode="decimal" maxlength="6"
+                                   pattern="(100([.,]0{1,2})?|[0-9]{1,2}([.,][0-9]{1,2})?)" title="Um número, como 1 ou 2,5"
+                                   placeholder="1">
+                        </div>
+                        <button type="submit" class="btn-main"><i class="bi bi-plus-lg"></i> Lançar nota</button>
+                    </form>
+                </section>
+
+                <!-- MATERIAIS -->
+                <section class="card section-card disc-bloco-materiais">
+                    <div class="section-head">
+                        <h2><i class="bi bi-folder2-open" aria-hidden="true"></i> Materiais</h2>
+                        <div class="disc-materiais__botoes">
+                            <button type="button" class="btn-outline disc-criar" data-editar="janelaPdf"
+                                    th:attr="data-acao=@{/disciplinas/{id}/materiais/pdf(id=${detalhe.disciplina.id})}">
+                                <i class="bi bi-upload"></i> Enviar PDF
+                            </button>
+                            <button type="button" class="btn-outline disc-criar" data-editar="janelaMaterial"
+                                    th:attr="data-acao=@{/disciplinas/{id}/materiais(id=${detalhe.disciplina.id})}">
+                                <i class="bi bi-plus-lg"></i> Novo link
+                            </button>
+                        </div>
+                    </div>
+                    <p class="disc-vazio" th:if="${#lists.isEmpty(materiais)}">
+                        Guarde aqui os materiais desta matéria: PDFs, videoaulas, site do professor.
+                    </p>
+                    <ul class="disc-materiais" th:unless="${#lists.isEmpty(materiais)}">
+                        <li th:each="m : ${materiais}">
+                            <a class="disc-materiais__link" target="_blank" rel="noopener noreferrer"
+                               th:href="${m.pdf()} ? @{/disciplinas/{d}/materiais/{m}/arquivo(d=${detalhe.disciplina.id},m=${m.id()})} : ${m.url()}">
+                                <i class="bi" th:classappend="${m.icone()}" aria-hidden="true"></i>
+                                <span>
+                                    <b th:text="${m.titulo()}">Slides da aula 1</b>
+                                    <small th:text="${m.site()}">drive.google.com</small>
+                                </span>
+                            </a>
+                            <button type="button" class="btn-outline" th:if="${m.pdf()}" data-editar="janelaNomePdf"
+                                    data-janela-titulo="Mudar o nome" data-janela-botao="Salvar alterações"
+                                    th:attr="data-acao=@{/disciplinas/{id}/materiais/{m}/editar(id=${detalhe.disciplina.id},m=${m.id()})},data-campo-titulo=${m.titulo()},aria-label=${'Mudar o nome de ' + m.titulo()}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="btn-outline" th:unless="${m.pdf()}" data-editar="janelaMaterial"
+                                    data-janela-titulo="Editar link" data-janela-botao="Salvar alterações"
+                                    th:attr="data-acao=@{/disciplinas/{id}/materiais/{m}/editar(id=${detalhe.disciplina.id},m=${m.id()})},data-campo-titulo=${m.titulo()},data-campo-url=${m.url()},aria-label=${'Editar ' + m.titulo()}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <form method="post"
+                                  th:action="@{/disciplinas/{id}/materiais/{m}/excluir(id=${detalhe.disciplina.id},m=${m.id()})}"
+                                  th:attr="data-confirmar=${(m.pdf() ? 'Excluir o PDF “' : 'Excluir o link “') + m.titulo() + '”?'}">
+                                <button type="submit" class="btn-outline" th:attr="aria-label=${'Excluir ' + m.titulo()}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                    <p class="disc-nota" th:text="${'Seus PDFs usam ' + espacoDosPdfs + '. Cada arquivo pode ter até 5 MB.'}">Seus PDFs usam 0 MB de 10 MB.</p>
+                </section>
+
+                <!-- CARTÕES DE ESTUDO -->
+                <section class="card section-card">
+                    <div class="section-head">
+                        <h2><i class="bi bi-collection" aria-hidden="true"></i> Cartões de estudo</h2>
+                    </div>
+                    <p class="disc-vazio">Crie perguntas e respostas desta matéria e treine até acertar todas.</p>
+                    <a class="disc-rodape" th:href="@{/disciplinas/{id}/cartoes(id=${detalhe.disciplina.id})}">Abrir os cartões <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </section>
+
+                <!-- HORÁRIOS NA GRADE -->
+                <section class="card section-card">
+                    <div class="section-head">
+                        <h2><i class="bi bi-clock-history" aria-hidden="true"></i> Horários</h2>
+                        <button type="button" class="btn-outline disc-criar" data-editar="janelaNovaAula"
+                                data-acao="/grade/aulas">
+                            <i class="bi bi-plus-lg"></i> Novo horário
+                        </button>
+                    </div>
+                    <p class="disc-vazio" th:if="${#lists.isEmpty(aulas)}">
+                        Nenhum horário cadastrado para esta disciplina.
+                    </p>
+                    <ul class="disc-lista" th:unless="${#lists.isEmpty(aulas)}">
+                        <li th:each="a : ${aulas}">
+                            <b th:text="${ {'Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'}[a.diaSemana - 1]}">Segunda</b>
+                            <span th:text="${a.horario() + (a.sala != null ? ' · ' + a.sala : '')}">19:00–20:40</span>
+                        </li>
+                    </ul>
+                    <a class="disc-rodape" href="/grade">Ver a grade completa <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </section>
+
+                <!-- TAREFAS -->
+                <section class="card section-card">
+                    <div class="section-head">
+                        <h2><i class="bi bi-check2-square" aria-hidden="true"></i> Tarefas</h2>
+                        <button type="button" class="btn-outline disc-criar" data-editar="janelaNovaTarefa"
+                                data-acao="/tarefas">
+                            <i class="bi bi-plus-lg"></i> Nova tarefa
+                        </button>
+                    </div>
+                    <p class="disc-vazio" th:if="${detalhe.semTarefas()}">
+                        Nenhuma tarefa ligada a esta disciplina ainda.
+                    </p>
+                    <p class="disc-vazio"
+                       th:if="${!detalhe.semTarefas() and #lists.isEmpty(detalhe.tarefasPendentes)}">
+                        Tudo em dia: nada pendente.
+                    </p>
+                    <ul class="disc-lista" th:unless="${#lists.isEmpty(detalhe.tarefasPendentes)}">
+                        <li th:each="t : ${detalhe.tarefasPendentes}">
+                            <b th:text="${t.titulo}">Lista 3</b>
+                            <span th:if="${t.dataEntrega != null}"
+                                  th:text="'até ' + ${#temporals.format(t.dataEntrega, 'dd/MM/yyyy')}">até 10/12/2026</span>
+                            <span class="disc-selo disc-selo--atraso"
+                                  th:if="${t.status.name() == 'ATRASADA'}">Atrasada</span>
+                        </li>
+                    </ul>
+                    <p class="disc-nota" th:if="${detalhe.tarefasConcluidas > 0}"
+                       th:text="${detalhe.tarefasConcluidas == 1 ? '1 tarefa concluída' : detalhe.tarefasConcluidas + ' tarefas concluídas'}">2 tarefas concluídas</p>
+                    <a class="disc-rodape" href="/tarefas">Ver todas as tarefas <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </section>
+
+                <!-- PROVAS E EVENTOS -->
+                <section class="card section-card">
+                    <div class="section-head">
+                        <h2><i class="bi bi-calendar-event" aria-hidden="true"></i> Provas e eventos</h2>
+                        <a class="btn-outline disc-criar" href="/planejamento"><i class="bi bi-plus-lg"></i> Marcar</a>
+                    </div>
+                    <p class="disc-vazio" th:if="${#lists.isEmpty(detalhe.proximosEventos)}">
+                        Nada marcado. Ao criar um evento no Planejamento, escolha esta disciplina.
+                    </p>
+                    <ul class="disc-lista" th:unless="${#lists.isEmpty(detalhe.proximosEventos)}">
+                        <li th:each="e : ${detalhe.proximosEventos}">
+                            <b th:text="${e.titulo}">Prova 1</b>
+                            <span th:text="${e.categoriaTexto() + ' · ' + #temporals.format(e.dataEvento, 'dd/MM/yyyy') + ' às ' + e.horaTexto()}">Prova · 10/12/2026 às 08:00</span>
+                        </li>
+                    </ul>
+                    <a class="disc-rodape" href="/planejamento">Abrir o Planejamento <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </section>
+
+                <!-- METAS -->
+                <section class="card section-card">
+                    <div class="section-head">
+                        <h2><i class="bi bi-bullseye" aria-hidden="true"></i> Metas</h2>
+                        <a class="btn-outline disc-criar" href="/metas"><i class="bi bi-plus-lg"></i> Nova meta</a>
+                    </div>
+                    <p class="disc-vazio"
+                       th:if="${#lists.isEmpty(detalhe.metasDeTempo) and #lists.isEmpty(detalhe.metasDeQuantidade)}">
+                        Nenhuma meta ligada a esta disciplina.
+                    </p>
+                    <ul class="meta-tempo-lista"
+                        th:unless="${#lists.isEmpty(detalhe.metasDeTempo) and #lists.isEmpty(detalhe.metasDeQuantidade)}">
+                        <li class="meta-tempo" th:each="m : ${detalhe.metasDeTempo}">
+                            <div class="meta-tempo__texto">
+                                <b>Tempo por semana</b>
+                                <span>
+                                    <strong th:text="${m.estudadoTexto()}">6h</strong> de
+                                    <strong th:text="${m.metaTexto()}">10h</strong>
+                                </span>
+                                <div class="progress-track">
+                                    <div class="progress-fill" th:style="'width:' + ${m.percentual()} + '%'"></div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="meta-tempo" th:each="q : ${detalhe.metasDeQuantidade}">
+                            <div class="meta-tempo__texto">
+                                <b th:text="${q.titulo}">Ler o livro</b>
+                                <span><strong th:text="${q.progressoTexto()}">20 de 100 páginas</strong></span>
+                                <div class="progress-track">
+                                    <div class="progress-fill" th:style="'width:' + ${q.percentual()} + '%'"></div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                    <a class="disc-rodape" href="/metas">Ver todas as metas <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </section>
+
+                <!-- ANOTAÇÕES -->
+                <section class="card section-card">
+                    <div class="section-head">
+                        <h2><i class="bi bi-journal-text" aria-hidden="true"></i> Anotações</h2>
+                        <button type="button" class="btn-outline disc-criar" data-editar="janelaNovaAnotacao"
+                                data-acao="/anotacoes">
+                            <i class="bi bi-plus-lg"></i> Nova anotação
+                        </button>
+                    </div>
+                    <p class="disc-vazio" th:if="${#lists.isEmpty(detalhe.anotacoes)}">
+                        Nenhuma anotação ligada a esta disciplina ainda.
+                    </p>
+                    <ul class="disc-lista" th:unless="${#lists.isEmpty(detalhe.anotacoes)}">
+                        <li th:each="a : ${detalhe.anotacoes}">
+                            <details class="disc-anotacao">
+                                <summary>
+                                    <b th:text="${a.titulo}">Resumo da aula 4</b>
+                                    <span class="disc-anotacao__trecho"
+                                          th:text="${#strings.abbreviate(a.conteudo, 110)}">Trecho da anotação</span>
+                                    <span class="disc-anotacao__abrir">Abrir</span>
+                                    <span class="disc-anotacao__fechar">Fechar</span>
+                                </summary>
+                                <p class="disc-anotacao__texto" th:text="${a.conteudo}">Texto inteiro</p>
+                                <div class="disc-anotacao__acoes">
+                                    <button type="button" class="btn-outline disc-criar" data-editar="janelaNovaAnotacao"
+                                            data-janela-titulo="Editar anotação" data-janela-botao="Salvar alterações"
+                                            th:attr="data-acao=@{/anotacoes/{id}/editar(id=${a.id})},data-campo-titulo=${a.titulo},data-campo-conteudo=${a.conteudo}">
+                                        <i class="bi bi-pencil"></i> Editar
+                                    </button>
+                                    <form method="post" th:action="@{/anotacoes/{id}/excluir(id=${a.id})}"
+                                          th:attr="data-confirmar=${'Excluir a anotação “' + a.titulo + '”? Isso não pode ser desfeito.'}">
+                                        <input type="hidden" name="voltarDisciplina" th:value="${detalhe.disciplina.id}">
+                                        <button type="submit" class="btn-outline disc-criar">
+                                            <i class="bi bi-trash3"></i> Excluir
+                                        </button>
+                                    </form>
+                                </div>
+                            </details>
+                        </li>
+                    </ul>
+                    <a class="disc-rodape" th:href="@{/anotacoes(caderno=${detalhe.disciplina.id})}">Ver todas as anotações <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </section>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<dialog class="janela janela--form" id="janelaNovaTarefa" aria-labelledby="tituloNovaTarefa">
+    <form method="post" action="/tarefas" class="janela__corpo">
+        <h2 class="janela__titulo" id="tituloNovaTarefa">Nova tarefa</h2>
+        <p class="disc-nota" th:text="'Disciplina: ' + ${detalhe.disciplina.nome}">Disciplina</p>
+        <input type="hidden" name="disciplinaId" th:value="${detalhe.disciplina.id}">
+        <input type="hidden" name="voltarDisciplina" th:value="${detalhe.disciplina.id}">
+        <input type="hidden" name="status" value="PENDENTE">
+
+        <div class="form-grid">
+            <div class="field full">
+                <label for="novaTarefaTitulo">Título</label>
+                <input id="novaTarefaTitulo" name="titulo" type="text" required maxlength="120">
+            </div>
+            <div class="field">
+                <label for="novaTarefaData">Entrega</label>
+                <input id="novaTarefaData" name="dataEntrega" type="date" required>
+            </div>
+            <div class="field">
+                <label for="novaTarefaPrioridade">Prioridade</label>
+                <select id="novaTarefaPrioridade" name="prioridade" required>
+                    <option value="BAIXA">Baixa</option>
+                    <option value="MEDIA" selected>Média</option>
+                    <option value="ALTA">Alta</option>
+                </select>
+            </div>
+            <div class="field full">
+                <label for="novaTarefaDescricao">Descrição (opcional)</label>
+                <textarea id="novaTarefaDescricao" name="descricao" rows="3" maxlength="1000"></textarea>
+            </div>
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main"><i class="bi bi-check-lg"></i> Salvar tarefa</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="janela janela--form" id="janelaNovaAula" aria-labelledby="tituloNovaAula">
+    <form method="post" action="/grade/aulas" class="janela__corpo">
+        <h2 class="janela__titulo" id="tituloNovaAula">Novo horário</h2>
+        <p class="disc-nota" th:text="'Disciplina: ' + ${detalhe.disciplina.nome}">Disciplina</p>
+        <input type="hidden" name="disciplinaId" th:value="${detalhe.disciplina.id}">
+        <input type="hidden" name="voltarDisciplina" th:value="${detalhe.disciplina.id}">
+
+        <div class="form-grid">
+            <div class="field full">
+                <label for="novaAulaDia">Dia da semana</label>
+                <select id="novaAulaDia" name="dia" required>
+                    <option value="1">Segunda</option>
+                    <option value="2">Terça</option>
+                    <option value="3">Quarta</option>
+                    <option value="4">Quinta</option>
+                    <option value="5">Sexta</option>
+                    <option value="6">Sábado</option>
+                    <option value="7">Domingo</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="novaAulaInicio">Começa</label>
+                <input id="novaAulaInicio" name="inicio" type="time" required>
+            </div>
+            <div class="field">
+                <label for="novaAulaFim">Termina</label>
+                <input id="novaAulaFim" name="fim" type="time" required>
+            </div>
+            <div class="field full">
+                <label for="novaAulaSala">Sala (opcional)</label>
+                <input id="novaAulaSala" name="sala" type="text" maxlength="40">
+            </div>
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main"><i class="bi bi-check-lg"></i> <span data-rotulo-salvar>Salvar horário</span></button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="janela janela--form" id="janelaPdf" aria-labelledby="tituloPdf">
+    <form method="post" action="" enctype="multipart/form-data" class="janela__corpo" data-recarregar>
+        <h2 class="janela__titulo" id="tituloPdf">Enviar PDF</h2>
+
+        <div class="form-grid">
+            <div class="field full">
+                <label for="pdfArquivo">Arquivo (até 5 MB)</label>
+                <input id="pdfArquivo" name="arquivo" type="file" accept="application/pdf,.pdf" required
+                       data-maximo="5242880">
+            </div>
+            <div class="field full">
+                <label for="pdfTitulo">Nome (opcional)</label>
+                <input id="pdfTitulo" name="titulo" type="text" maxlength="80"
+                       placeholder="Se deixar vazio, vale o nome do arquivo">
+            </div>
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-upload"></i> <span data-rotulo-salvar>Enviar</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="janela janela--form" id="janelaNomePdf" aria-labelledby="tituloNomePdf">
+    <form method="post" action="" class="janela__corpo">
+        <h2 class="janela__titulo" id="tituloNomePdf">Mudar o nome</h2>
+
+        <div class="form-grid">
+            <div class="field full">
+                <label for="nomePdfTitulo">Nome</label>
+                <input id="nomePdfTitulo" name="titulo" type="text" required maxlength="80">
+            </div>
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-check-lg"></i> <span data-rotulo-salvar>Salvar alterações</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="janela janela--form" id="janelaMaterial" aria-labelledby="tituloMaterial">
+    <form method="post" action="" class="janela__corpo">
+        <h2 class="janela__titulo" id="tituloMaterial">Novo link</h2>
+
+        <div class="form-grid">
+            <div class="field full">
+                <label for="materialTitulo">Nome</label>
+                <input id="materialTitulo" name="titulo" type="text" required maxlength="80"
+                       placeholder="ex.: Slides da aula 1">
+            </div>
+            <div class="field full">
+                <label for="materialUrl">Link</label>
+                <input id="materialUrl" name="url" type="text" inputmode="url" required maxlength="500"
+                       placeholder="Cole o link aqui">
+            </div>
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-check-lg"></i> <span data-rotulo-salvar>Guardar link</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="janela janela--form" id="janelaNovaAnotacao" aria-labelledby="tituloNovaAnotacao">
+    <form method="post" action="/anotacoes" class="janela__corpo">
+        <h2 class="janela__titulo" id="tituloNovaAnotacao">Nova anotação</h2>
+        <p class="disc-nota" th:text="'Disciplina: ' + ${detalhe.disciplina.nome}">Disciplina</p>
+        <input type="hidden" name="disciplinaId" th:value="${detalhe.disciplina.id}">
+        <input type="hidden" name="voltarDisciplina" th:value="${detalhe.disciplina.id}">
+
+        <div class="form-grid">
+            <div class="field full">
+                <label for="novaAnotacaoTitulo">Título</label>
+                <input id="novaAnotacaoTitulo" name="titulo" type="text" required maxlength="100">
+            </div>
+            <div class="field full">
+                <label for="novaAnotacaoConteudo">Anotação</label>
+                <textarea id="novaAnotacaoConteudo" name="conteudo" rows="6" required></textarea>
+            </div>
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main"><i class="bi bi-check-lg"></i> <span data-rotulo-salvar>Salvar anotação</span></button>
+        </div>
+    </form>
+</dialog>
+
+<script th:src="@{/js/janelas.js}" defer></script>
+<script th:src="@{/js/materiais.js}" defer></script>
+<script th:src="@{/js/faltas.js}" defer></script>
+<script th:src="@{/js/quanto-preciso.js}" defer></script>
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/manter-posicao.js}" defer></script>
+<script th:src="@{/js/sem-recarregar.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+
+</body>
+
+</html>

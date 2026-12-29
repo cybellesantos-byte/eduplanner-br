@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Disciplinas - EduPlanner</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+    <link rel="stylesheet" th:href="@{/css/disciplina.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('disciplinas')}"></aside>
+
+
+    <!-- CONTEÚDO -->
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+
+        <div class="page-content">
+
+            <!-- TÍTULO -->
+            <div class="page-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        ORGANIZAÇÃO ACADÊMICA
+                    </span>
+
+                    <h1>
+                        Minhas disciplinas
+                    </h1>
+
+                    <p>
+                        Acompanhe suas matérias, notas e frequência em um só lugar.
+                    </p>
+
+                </div>
+
+            </div>
+            <!-- MENSAGEM DE ERRO -->
+            <div
+                    class="card section-card mensagem-erro"
+                    th:if="${erroDisciplina != null}"
+            >
+                <strong>
+                    Não foi possível concluir a ação.
+                </strong>
+
+                <p class="mensagem-texto"
+                        th:text="${erroDisciplina}"
+                >
+                    Erro de validação.
+                </p>
+            </div>
+
+
+            <!-- MENSAGEM DE SUCESSO -->
+            <div
+                    class="card section-card mensagem-sucesso"
+                    th:if="${mensagemSucessoDisciplina != null}"
+            >
+                <strong
+                        th:text="${mensagemSucessoDisciplina}"
+                >
+                    Disciplina cadastrada com sucesso.
+                </strong>
+            </div>
+
+
+            <!-- CARDS -->
+            <div class="grid grid-4">
+
+                <div class="card stat">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-book"></i>
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Disciplinas
+                        </small>
+
+                        <strong
+                                th:text="${resumo.totalDisciplinas}">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card stat">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Média geral
+                        </small>
+
+                        <strong
+                                th:text="${resumo.mediaGeral != null ? resumo.mediaGeralTexto : '—'}">
+                            —
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card stat">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Frequência
+                        </small>
+
+                        <strong>
+                            <span
+                                    th:text="${#numbers.formatDecimal(resumo.frequenciaMedia, 1, 1)}">
+                                0
+                            </span>%
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card stat">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                    <div>
+
+                        <small>
+                            Em andamento
+                        </small>
+
+                        <strong
+                                th:text="${resumo.disciplinasEmAndamento}">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CADASTRO -->
+            <section class="card section-card">
+
+                <div class="card-head card-head--solo">
+
+                    <div>
+
+                        <h2>
+                            Nova disciplina
+                        </h2>
+
+                        <span>
+                            Clique para cadastrar uma nova matéria
+                        </span>
+
+                    </div>
+
+                    <button
+                            type="button"
+                            class="btn-main"
+                            data-editar="janelaEditarDisciplina"
+                            data-acao="/disciplinas"
+                            data-janela-titulo="Nova disciplina"
+                            data-janela-botao="Salvar disciplina"
+                    >
+                        <i class="bi bi-plus-lg"></i>
+                        Nova disciplina
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- SEMESTRE -->
+            <section class="card section-card" id="semestre">
+
+                <div class="card-head card-head--solo">
+
+                    <div>
+                        <h2 th:text="${#strings.isEmpty(semestreAtual) ? 'Semestre' : 'Semestre ' + semestreAtual}">
+                            Semestre 2026.2
+                        </h2>
+                        <span th:if="${!#strings.isEmpty(semestreAtual)}">
+                            Terminou? Encerre o semestre: as matérias saem do dia a dia e ficam guardadas no Histórico.
+                        </span>
+                        <span th:if="${#strings.isEmpty(semestreAtual)}">
+                            Nenhum semestre aberto. Ao cadastrar uma disciplina, um novo semestre começa.
+                        </span>
+                    </div>
+
+                    <a class="btn-outline" href="/disciplinas/historico">
+                        <i class="bi bi-clock-history"></i>
+                        Ver histórico
+                    </a>
+
+                </div>
+
+                <form method="post"
+                      action="/disciplinas/semestre/encerrar"
+                      class="form-pilha"
+                      th:if="${!#strings.isEmpty(semestreAtual)}"
+                      data-confirmar="Encerrar o semestre? As matérias dele saem do Dashboard, da Grade e do Planejamento, e ficam no Histórico. Você pode reabri-lo depois."
+                      data-confirmar-titulo="Encerrar semestre"
+                      data-confirmar-botao="Encerrar">
+
+                    <div class="field">
+                        <label for="nomeDoSemestre">Nome do semestre (você pode mudar ao encerrar)</label>
+                        <input id="nomeDoSemestre"
+                               name="nome"
+                               type="text"
+                               maxlength="40"
+                               required
+                               th:value="${semestreAtual}">
+                    </div>
+
+                    <div>
+                        <button type="submit" class="btn-outline">
+                            <i class="bi bi-archive"></i>
+                            Encerrar semestre
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- LISTAGEM -->
+            <section class="card section-card">
+
+                <div class="card-head">
+
+                    <div>
+
+                        <h2>
+                            Suas matérias
+                        </h2>
+
+                        <span>
+                            Dados cadastrados na sua conta
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SEM DISCIPLINAS -->
+                <div
+                        class="empty"
+                        th:if="${#lists.isEmpty(disciplinas)}"
+                >
+
+                    Nenhuma disciplina cadastrada.
+
+                </div>
+
+
+                <!-- TABELA -->
+                <div
+                        class="table-wrap"
+                        th:unless="${#lists.isEmpty(disciplinas)}"
+                >
+
+                    <table class="data-table data-table--cartoes data-table--materias">
+
+                        <thead>
+
+                        <tr>
+
+                            <th>
+                                DISCIPLINA
+                            </th>
+
+                            <th>
+                                PROFESSOR
+                            </th>
+
+                            <th>
+                                CARGA HORÁRIA
+                            </th>
+
+                            <th>
+                                MÉDIA
+                            </th>
+
+                            <th>
+                                FREQUÊNCIA
+                            </th>
+
+                            <th>
+                                FALTAS
+                            </th>
+
+                            <th>
+                                STATUS
+                            </th>
+
+                            <th>
+                                <span class="sr-only">AÇÕES</span>
+                            </th>
+
+                        </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                        <tr
+                                th:each="disciplina : ${disciplinas}"
+                                th:attr="data-atualiza=|disciplina-${disciplina.id}|"
+                        >
+
+                            <td data-label="Disciplina">
+
+                                <a class="disciplina-link"
+                                   th:href="@{/disciplinas/{id}(id=${disciplina.id})}">
+                                    <b th:text="${disciplina.nome}">Disciplina</b>
+                                    <small>Ver notas e detalhes <i class="bi bi-chevron-right" aria-hidden="true"></i></small>
+                                </a>
+
+                            </td>
+
+
+                            <td data-label="Professor"
+                                    th:text="${disciplina.professor}">
+                                Professor
+                            </td>
+
+
+                            <td data-label="Carga horária">
+
+                                <span class="celula-valor">
+
+                                <span
+                                        th:text="${disciplina.cargaHoraria}">
+                                    0
+                                </span>
+
+                                h
+
+                                </span>
+
+                            </td>
+
+
+                            <td data-label="Média">
+                                <b th:text="${disciplina.media != null ? disciplina.mediaTexto() : '—'}">—</b>
+                            </td>
+
+
+                            <td data-label="Frequência">
+
+                                <span class="celula-valor">
+
+                                <span
+                                        th:text="${#numbers.formatDecimal(disciplina.percentualFrequencia, 1, 1)}">
+                                    0
+                                </span>%
+
+                                </span>
+
+                            </td>
+
+
+                            <td data-label="Faltas">
+
+                                <span class="faltas" th:attr="data-total-aulas=${disciplina.totalAulas}">
+
+                                    <form
+                                            method="post"
+                                            th:action="@{/disciplinas/{id}/faltas(id=${disciplina.id})}"
+                                            data-falta
+                                    >
+                                        <input type="hidden" name="acao" value="menos">
+                                        <button
+                                                type="submit"
+                                                class="action-btn"
+                                                title="Tirar uma falta"
+                                                aria-label="Tirar uma falta"
+                                                th:disabled="${disciplina.faltas == 0}"
+                                        >
+                                            <i class="bi bi-dash-lg"></i>
+                                        </button>
+                                    </form>
+
+                                    <span class="faltas__valor"
+                                          th:classappend="'faltas--' + ${disciplina.situacaoFaltas.classe()}"
+                                          th:attr="title=${disciplina.faltasPermitidas == null
+                                                  ? 'Informe as faltas permitidas em Editar para acompanhar o limite'
+                                                  : disciplina.situacaoFaltas.texto()}">
+                                        <b data-faltas th:text="${disciplina.faltas}">0</b>
+                                        <small th:text="${disciplina.faltasPermitidas == null
+                                                ? (disciplina.faltas == 1 ? 'falta' : 'faltas')
+                                                : 'de ' + disciplina.faltasPermitidas + ' permitidas'}">de 7 permitidas</small>
+                                        <small class="faltas__situacao"
+                                               th:if="${disciplina.faltasPermitidas != null}"
+                                               th:text="${disciplina.situacaoTexto()}">restam 4</small>
+                                    </span>
+
+                                    <form
+                                            method="post"
+                                            th:action="@{/disciplinas/{id}/faltas(id=${disciplina.id})}"
+                                            data-falta
+                                    >
+                                        <input type="hidden" name="acao" value="mais">
+                                        <button
+                                                type="submit"
+                                                class="action-btn"
+                                                title="Lançar uma falta"
+                                                aria-label="Lançar uma falta"
+                                                th:disabled="${disciplina.faltas >= disciplina.totalAulas}"
+                                        >
+                                            <i class="bi bi-plus-lg"></i>
+                                        </button>
+                                    </form>
+
+                                </span>
+
+                            </td>
+
+
+                            <td data-label="Status">
+
+                                <span
+                                        class="badge green"
+                                        th:if="${disciplina.status.name() == 'CONCLUIDA'}"
+                                >
+                                    Concluída
+                                </span>
+
+
+                                <span
+                                        class="badge"
+                                        th:if="${disciplina.status.name() == 'EM_ANDAMENTO'}"
+                                >
+                                    Em andamento
+                                </span>
+
+                            </td>
+
+                            <td data-label="Ações" class="actions">
+
+                                <button type="button" class="btn-outline disc-lancar" data-editar="janelaNota"
+                                        th:attr="data-acao=@{/disciplinas/{id}/notas(id=${disciplina.id})},data-janela-titulo=|Lançar nota · ${disciplina.nome}|">
+                                    <i class="bi bi-plus-lg"></i> Lançar nota
+                                </button>
+
+                                <button
+                                        type="button"
+                                        class="action-btn"
+                                        title="Editar disciplina"
+                                        aria-label="Editar disciplina"
+                                        data-editar="janelaEditarDisciplina"
+                                        th:attr="data-acao=@{/disciplinas/{id}/editar(id=${disciplina.id})},
+                                                 data-campo-nome=${disciplina.nome},
+                                                 data-campo-professor=${disciplina.professor},
+                                                 data-campo-carga-horaria=${disciplina.cargaHoraria},
+                                                 data-campo-total-aulas=${disciplina.totalAulas},
+                                                 data-campo-faltas-permitidas=${disciplina.faltasPermitidas},
+                                                 data-campo-status=${disciplina.status.name()},
+                                                 data-campo-media=${disciplina.media},
+                                                 data-campo-cor=${disciplina.cor}"
+                                >
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+
+                                <form
+                                        method="post"
+                                        th:action="@{/disciplinas/{id}/excluir(id=${disciplina.id})}"
+                                        th:attr="data-confirmar=${'Excluir a disciplina “' + disciplina.nome + '”? As tarefas e anotações dela continuam, mas ficam sem disciplina. Isso não pode ser desfeito.'}"
+                                >
+
+                                    <button
+                                            type="submit"
+                                            class="action-btn"
+                                            title="Excluir disciplina"
+                                            aria-label="Excluir disciplina"
+                                    >
+
+                                        <i class="bi bi-trash3"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- JANELA DE EDIÇÃO: os campos são preenchidos pelo janelas.js a partir do botão Editar -->
+<dialog class="janela janela--form"
+        id="janelaEditarDisciplina"
+        aria-labelledby="tituloEditarDisciplina">
+
+    <form method="post"
+          action="/"
+          class="janela__corpo">
+
+        <h2 class="janela__titulo" id="tituloEditarDisciplina">Editar disciplina</h2>
+
+        <div class="form-grid">
+
+            <div class="field full">
+                <label for="editNome">Nome</label>
+                <input id="editNome" name="nome" type="text" required maxlength="100">
+            </div>
+            <div class="field">
+                <label for="editProfessor">Professor</label>
+                <input id="editProfessor" name="professor" type="text" maxlength="100">
+            </div>
+            <div class="field">
+                <label for="editCargaHoraria">Carga horária</label>
+                <input id="editCargaHoraria" name="cargaHoraria" type="number" required min="1" max="500">
+            </div>
+            <div class="field">
+                <label for="editTotalAulas">Total de aulas</label>
+                <input id="editTotalAulas" name="totalAulas" type="number" required min="1" max="300">
+            </div>
+            <div class="field">
+                <label for="editFaltasPermitidas">Faltas permitidas (opcional)</label>
+                <input id="editFaltasPermitidas" name="faltasPermitidas" type="number" min="0" max="300" step="1"
+                       inputmode="numeric" placeholder="ex.: 15 (o limite da sua instituição)">
+            </div>
+            <div class="field">
+                <label for="editStatus">Status</label>
+                <select id="editStatus" name="status">
+                    <option value="EM_ANDAMENTO">Em andamento</option>
+                    <option value="CONCLUIDA">Concluída</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="editMedia">Média</label>
+                <input id="editMedia" name="media" type="number" min="0" max="10" step="0.01"
+                       aria-describedby="editMediaAjuda">
+                <small id="editMediaAjuda">Se a disciplina tiver notas lançadas, a média é calculada por elas.</small>
+            </div>
+            <fieldset class="field full escolha-cor">
+                <legend>Cor da disciplina (usada nas anotações)</legend>
+                <div class="escolha-cor__opcoes">
+                    <label class="escolha-cor__auto">
+                        <input type="radio" name="cor" value="" checked><span>Automática</span>
+                    </label>
+                    <label class="cor-0" title="Azul">
+                        <input type="radio" name="cor" value="0" aria-label="Azul"><span></span>
+                    </label>
+                    <label class="cor-1" title="Turquesa">
+                        <input type="radio" name="cor" value="1" aria-label="Turquesa"><span></span>
+                    </label>
+                    <label class="cor-2" title="Roxo">
+                        <input type="radio" name="cor" value="2" aria-label="Roxo"><span></span>
+                    </label>
+                    <label class="cor-3" title="Laranja">
+                        <input type="radio" name="cor" value="3" aria-label="Laranja"><span></span>
+                    </label>
+                    <label class="cor-4" title="Rosa">
+                        <input type="radio" name="cor" value="4" aria-label="Rosa"><span></span>
+                    </label>
+                    <label class="cor-5" title="Verde">
+                        <input type="radio" name="cor" value="5" aria-label="Verde"><span></span>
+                    </label>
+                </div>
+            </fieldset>
+
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-check-lg"></i>
+                <span data-rotulo-salvar>Salvar alterações</span>
+            </button>
+        </div>
+
+    </form>
+
+</dialog>
+
+<dialog class="janela janela--form" id="janelaNota" aria-labelledby="tituloNota">
+    <form method="post" class="janela__corpo">
+        <h2 class="janela__titulo" id="tituloNota">Lançar nota</h2>
+        <p>A cada prova ou trabalho, lance uma nota aqui. A média é calculada sozinha.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label for="listaNotaDescricao">Avaliação</label>
+                <input id="listaNotaDescricao" name="descricao" type="text" required maxlength="60"
+                       placeholder="Ex.: Prova 1">
+            </div>
+            <div class="field">
+                <label for="listaNotaValor">Nota (0 a 10)</label>
+                <input id="listaNotaValor" name="valor" type="text" inputmode="decimal" required
+                       pattern="(10([.,]0{1,2})?|[0-9]([.,][0-9]{1,2})?)" title="Um número de 0 a 10"
+                       placeholder="8,5">
+            </div>
+        </div>
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main"><i class="bi bi-check-lg"></i> Salvar nota</button>
+        </div>
+    </form>
+</dialog>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/manter-posicao.js}" defer></script>
+<script th:src="@{/js/sem-recarregar.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/janelas.js}" defer></script>
+<script th:src="@{/js/faltas.js}" defer></script>
+
+</body>
+
+</html>

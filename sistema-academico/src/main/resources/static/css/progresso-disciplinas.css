@@ -1,0 +1,63 @@
+/* Progresso: o desempenho de cada disciplina em barras (no lugar da tabela, que já existe em Disciplinas) */
+.prog-disc {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.prog-disc__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px solid var(--app-linha);
+}
+
+.prog-disc__item:first-child {
+    border-top: none;
+}
+
+.prog-disc__nome {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+.prog-disc__nome a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    color: inherit;
+    text-decoration: none;
+}
+
+.prog-disc__nome a:hover,
+.prog-disc__nome a:focus-visible {
+    text-decoration: underline;
+}
+
+.prog-disc__medida {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.prog-disc__medida span {
+    opacity: .85;
+}
+
+@media (max-width: 760px) {
+    .prog-disc__item {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .prog-disc__nome,
+    .prog-disc__faltas {
+        grid-column: 1 / -1;
+    }
+}

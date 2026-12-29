@@ -1,0 +1,212 @@
+/* Tela de anotações: cadernos na lateral, anotações do caderno aberto ao lado */
+
+.caderno i {
+    color: var(--cor);
+    font-size: 15px;
+}
+.cadernos {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.cadernos .section-card {
+    margin-top: 0;
+}
+
+.cadernos__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cadernos__titulo {
+    margin: 0 0 6px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+.caderno {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 11px;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.caderno:hover {
+    background: var(--soft);
+}
+
+.caderno.aberto {
+    background: color-mix(in srgb, var(--p) 14%, var(--superficie));
+    color: var(--p);
+}
+
+.caderno__nome {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.caderno__quantidade {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.caderno--soltas {
+    margin-top: 6px;
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 11px 11px;
+}
+
+.caderno-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.caderno-topo h2 {
+    margin: 0;
+    font-size: 19px;
+    overflow-wrap: anywhere;
+}
+
+.caderno-topo button {
+    min-height: 44px;
+}
+
+.caderno-busca {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.caderno-busca input {
+    flex: 1 1 200px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--superficie);
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+}
+
+.caderno-busca button,
+.caderno-busca a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+}
+
+.cadernos .note-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.cadernos .note-card {
+    /* mesma base para todos os cartões; a única cor é a do caderno, no topo e num leve fundo */
+    border: 1px solid var(--line);
+    border-top: 6px solid var(--cor);
+    background: color-mix(in srgb, var(--cor) 17%, var(--superficie));
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-top: 56px;
+}
+
+.cadernos .note-card h3,
+.cadernos .note-card p {
+    overflow-wrap: anywhere;
+}
+
+.cadernos .note-card p {
+    margin: 0 0 12px;
+    white-space: pre-line;
+}
+
+.cadernos .note-card small {
+    position: static;
+    margin-top: auto;
+}
+
+.note-card__caderno {
+    position: absolute;
+    left: 18px;
+    top: 20px;
+    max-width: calc(100% - 120px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 800;
+    /* Um pouco mais forte que a bolinha, para o texto pequeno continuar legível. */
+    color: color-mix(in srgb, var(--cor) 75%, light-dark(black, white));
+}
+
+@media (max-width: 800px) {
+    .cadernos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* no celular os cadernos viram uma fileira que rola para o lado */
+    .cadernos__lista {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 10px;
+    }
+
+    .cadernos__titulo {
+        display: none;
+    }
+
+    .caderno {
+        flex: 0 0 auto;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 0 14px;
+    }
+
+    .caderno--soltas {
+        margin-top: 0;
+        border-radius: 22px;
+    }
+
+    .caderno__nome {
+        white-space: nowrap;
+    }
+
+    .cadernos .note-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* botões de 44 px (toque) não podem ficar um por cima do outro */
+@media (pointer: coarse), (max-width: 720px) {
+    .cadernos .note-card__editar {
+        right: 64px;
+    }
+
+    .cadernos .note-card {
+        padding-top: 66px;
+    }
+}
+
+.cadernos .note-card h3 {
+    color: inherit;
+}

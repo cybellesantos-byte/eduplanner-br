@@ -1,0 +1,53 @@
+/* Grade de aulas. No computador, o quadro; no celular, um dia embaixo do outro. */
+
+.grade-aviso { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--p); }
+
+.grade-quadro { overflow-x: auto; margin-bottom: 22px; }
+.grade-quadro table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 640px; font-size: 12px; }
+.grade-quadro th, .grade-quadro td { border: 1px solid var(--line); padding: 6px; vertical-align: top; }
+.grade-quadro th { color: var(--muted); font-weight: 800; text-align: left; }
+.grade-quadro thead th:first-child { width: 92px; }
+
+.grade-quadro td { padding: 5px; }
+.grade-aula {
+    display: flex; flex-direction: column; gap: 5px; width: 100%; min-height: 78px; height: 100%;
+    padding: 10px 12px; box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, var(--cor) 35%, transparent);
+    border-left: 5px solid var(--cor); border-radius: 10px;
+    background: color-mix(in srgb, var(--cor) 20%, transparent);
+    color: inherit; font: inherit; text-align: left; cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+}
+.grade-aula:hover { background: color-mix(in srgb, var(--cor) 30%, transparent); transform: translateY(-1px); }
+.grade-celula { position: relative; height: 100%; }
+.grade-celula + .grade-celula { margin-top: 5px; }
+.grade-celula__excluir {
+    position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; display: grid; place-items: center;
+    border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; opacity: 0.55;
+}
+.grade-celula__excluir:hover, .grade-celula__excluir:focus-visible { opacity: 1; background: var(--superficie); color: var(--cor-faixa-erro); }
+.grade-celula:hover .grade-celula__excluir { opacity: 1; }
+.grade-aula b { font-size: 14px; line-height: 1.25; padding-right: 24px; }
+.grade-aula__linha { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.grade-aula__linha i { color: var(--cor); font-size: 11px; flex: none; }
+
+.grade-dias h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; color: var(--muted); }
+.grade-dia + .grade-dia { margin-top: 18px; }
+.grade-dia ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.grade-dia li {
+    display: flex; align-items: center; gap: 8px; padding: 12px;
+    border-radius: 10px; border-left: 4px solid var(--cor);
+    background: color-mix(in srgb, var(--cor) 17%, transparent);
+}
+.grade-dia__texto { flex: 1; min-width: 0; display: grid; gap: 4px; font-size: 14px; }
+.grade-dia li .btn-outline { min-width: 40px; min-height: 40px; justify-content: center; padding: 8px; }
+
+.grade-aula--conflito { outline: 2px dashed var(--cor); outline-offset: -2px; }
+
+/* A lista por dia é a vista do celular; no computador o quadro já mostra tudo. */
+.grade-dias { display: none; }
+
+@media (max-width: 850px) {
+    .grade-quadro { display: none; }
+    .grade-dias { display: block; }
+}

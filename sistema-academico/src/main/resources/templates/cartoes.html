@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${titulo}">
+        Cartões de estudo - EduPlanner
+    </title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+    >
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+    >
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/global.css}"
+    >
+
+    <link
+            rel="stylesheet"
+            th:href="@{/css/appPages.css}"
+    >
+    <link rel="stylesheet" th:href="@{/css/cartoes.css}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('disciplinas')}"></aside>
+
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+        <div class="page-content">
+
+            <a class="disc-voltar" th:href="@{/disciplinas/{id}(id=${disciplina.id})}">
+                <i class="bi bi-arrow-left"></i> <span th:text="${disciplina.nome}">Disciplina</span>
+            </a>
+
+            <div class="page-heading">
+                <div>
+                    <span class="eyebrow">ESTUDAR</span>
+                    <h1>Cartões de estudo</h1>
+                    <p>Escreva uma pergunta de um lado e a resposta do outro, e treine até acertar todos.</p>
+                </div>
+                <button type="button" class="btn-main" data-editar="janelaCartao"
+                        th:attr="data-acao=@{/disciplinas/{id}/cartoes(id=${disciplina.id})}">
+                    <i class="bi bi-plus-lg"></i> Novo cartão
+                </button>
+            </div>
+
+            <div class="card section-card mensagem-erro" role="alert" th:if="${erroCartoes != null}">
+                <strong th:text="${erroCartoes}">Erro.</strong>
+            </div>
+            <div class="card section-card mensagem-sucesso" role="status" th:if="${mensagemSucessoCartoes != null}">
+                <strong th:text="${mensagemSucessoCartoes}">Salvo.</strong>
+            </div>
+
+            <!-- ESTUDAR -->
+            <section class="card section-card estudo" data-estudo th:unless="${#lists.isEmpty(cartoes)}">
+                <p class="estudo__progresso" data-estudo-progresso aria-live="polite"></p>
+
+                <button type="button" class="estudo__cartao" data-estudo-cartao>
+                    <span class="estudo__rotulo" data-estudo-rotulo>Pergunta</span>
+                    <span class="estudo__texto" data-estudo-texto></span>
+                    <small class="estudo__dica" data-estudo-dica>Toque para ver a resposta</small>
+                </button>
+
+                <div class="estudo__acoes" data-estudo-acoes hidden>
+                    <button type="button" class="btn-outline estudo__errei" data-estudo-errei>
+                        <i class="bi bi-x-lg"></i> Errei
+                    </button>
+                    <button type="button" class="btn-main estudo__acertei" data-estudo-acertei>
+                        <i class="bi bi-check-lg"></i> Acertei
+                    </button>
+                </div>
+
+                <div class="estudo__fim" data-estudo-fim hidden>
+                    <strong>Você acertou todos os cartões!</strong>
+                    <p data-estudo-resumo></p>
+                    <button type="button" class="btn-main" data-estudo-reiniciar>
+                        <i class="bi bi-arrow-repeat"></i> Estudar de novo
+                    </button>
+                </div>
+            </section>
+
+            <!-- LISTA PARA EDITAR -->
+            <section class="card section-card">
+                <div class="section-head">
+                    <h2><i class="bi bi-collection" aria-hidden="true"></i> Meus cartões</h2>
+                    <span class="estudo__contagem" th:text="${#lists.size(cartoes)} + (${#lists.size(cartoes)} == 1 ? ' cartão' : ' cartões')">0 cartões</span>
+                </div>
+                <p class="disc-vazio" th:if="${#lists.isEmpty(cartoes)}">
+                    Nenhum cartão ainda. Toque em "Novo cartão" para criar o primeiro.
+                </p>
+                <ul class="estudo__lista" th:unless="${#lists.isEmpty(cartoes)}">
+                    <li th:each="c : ${cartoes}" data-cartao th:attr="data-pergunta=${c.pergunta},data-resposta=${c.resposta}">
+                        <div class="estudo__lista-texto">
+                            <b th:text="${c.pergunta}">Pergunta</b>
+                            <span th:text="${c.resposta}">Resposta</span>
+                        </div>
+                        <button type="button" class="btn-outline" data-editar="janelaCartao"
+                                data-janela-titulo="Editar cartão" data-janela-botao="Salvar alterações"
+                                th:attr="data-acao=@{/disciplinas/{id}/cartoes/{c}/editar(id=${disciplina.id},c=${c.id})},data-campo-pergunta=${c.pergunta},data-campo-resposta=${c.resposta},aria-label='Editar o cartão ' + ${c.pergunta}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <form method="post"
+                              th:action="@{/disciplinas/{id}/cartoes/{c}/excluir(id=${disciplina.id},c=${c.id})}"
+                              data-confirmar="Excluir este cartão?">
+                            <button type="submit" class="btn-outline" aria-label="Excluir o cartão">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<dialog class="janela janela--form" id="janelaCartao" aria-labelledby="tituloCartao">
+    <form method="post" action="" class="janela__corpo">
+        <h2 class="janela__titulo" id="tituloCartao">Novo cartão</h2>
+
+        <div class="form-grid">
+            <div class="field full">
+                <label for="cartaoPergunta">Pergunta</label>
+                <textarea id="cartaoPergunta" name="pergunta" rows="3" maxlength="300" required
+                          placeholder="ex.: O que é uma chave estrangeira?"></textarea>
+            </div>
+            <div class="field full">
+                <label for="cartaoResposta">Resposta</label>
+                <textarea id="cartaoResposta" name="resposta" rows="4" maxlength="1000" required
+                          placeholder="ex.: Uma coluna que aponta para a chave primária de outra tabela."></textarea>
+            </div>
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-check-lg"></i> <span data-rotulo-salvar>Criar cartão</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<script th:src="@{/js/janelas.js}" defer></script>
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/estudar-cartoes.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+</body>
+</html>

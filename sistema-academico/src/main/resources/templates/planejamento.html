@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:attr="data-cor=${temaCor},data-modo=${temaModo}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Planejamento - EduPlanner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/avisos.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/appPages.css}">
+    <link rel="stylesheet" th:href="@{/css/planejamento.css}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icones/icone-192.png">
+    <link rel="apple-touch-icon" href="/icones/icone-180.png">
+    <meta name="theme-color" content="#2f7df0">
+</head>
+
+<body class="app-body">
+
+<div class="app-shell">
+
+    <aside th:replace="~{templates/fragmentos/app.html :: menu('planejamento')}"></aside>
+
+    <main class="app-main">
+
+        <header th:replace="~{templates/fragmentos/app.html :: topo}"></header>
+
+        <div class="page-content">
+
+            <!-- TÍTULO E NAVEGAÇÃO ENTRE SEMANAS -->
+            <div class="page-heading plan-topo">
+
+                <div>
+                    <span class="eyebrow">PLANEJAMENTO</span>
+
+                    <h1>Minha semana</h1>
+                </div>
+
+                <div class="plan-nav">
+
+                    <a class="btn-outline plan-nav__seta"
+                       th:href="@{/planejamento(semana=${semana.semanaAnterior})}"
+                       aria-label="Semana anterior"
+                       title="Semana anterior">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+
+                    <strong class="plan-nav__titulo"
+                            th:text="${semana.titulo}">
+                        16 a 22 de novembro
+                    </strong>
+
+                    <a class="btn-outline plan-nav__seta"
+                       th:href="@{/planejamento(semana=${semana.proximaSemana})}"
+                       aria-label="Próxima semana"
+                       title="Próxima semana">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+
+                    <a class="btn-outline"
+                       th:unless="${semana.estaSemana}"
+                       th:href="@{/planejamento}">
+                        Esta semana
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="card section-card mensagem-erro"
+                 th:if="${erroPlanejamento != null}">
+                <strong th:text="${erroPlanejamento}">Erro de validação.</strong>
+            </div>
+
+
+            <div class="card section-card mensagem-sucesso"
+                 th:if="${avisoPlanejamento != null}"
+                 role="status">
+                <strong th:text="${avisoPlanejamento}">6 atividades copiadas.</strong>
+            </div>
+
+
+            <!-- OS SETE DIAS -->
+            <nav class="plan-dias"
+                 aria-label="Dias da semana">
+
+                <a class="plan-dia"
+                   th:each="d : ${semana.dias}"
+                   th:href="@{/planejamento(semana=${semana.inicio},dia=${d.dia})}"
+                   th:classappend="${d.dia == diaSelecionado.dia ? 'plan-dia--selecionado ' : ''} + ${d.hoje ? 'plan-dia--hoje' : ''}"
+                   th:attr="data-dia=${d.dia},aria-current=${d.dia == diaSelecionado.dia ? 'date' : null}">
+
+                    <span class="plan-dia__nome" th:text="${d.nomeCurto}">SEG</span>
+
+                    <strong class="plan-dia__numero" th:text="${d.diaDoMes}">16</strong>
+
+                    <span class="plan-dia__contagem"
+                          th:text="${d.total == 0 ? 'vazio' : d.feitas + ' de ' + d.total}">2 de 3</span>
+
+                    <progress class="barra" max="100" th:value="${d.percentual}" value="0"></progress>
+
+                    <span class="plan-dia__prazo"
+                          th:if="${d.totalPrazos > 0}"
+                          th:attr="title=${d.totalPrazos == 1 ? '1 prazo de tarefa' : d.totalPrazos + ' prazos de tarefas'}">
+                        <i class="bi bi-flag-fill"></i>
+                        <span th:text="${d.totalPrazos}">1</span>
+                    </span>
+
+                    <span class="plan-dia__evento"
+                          th:if="${d.totalEventos > 0}"
+                          th:attr="title=${d.totalEventos == 1 ? '1 evento' : d.totalEventos + ' eventos'}">
+                        <i class="bi bi-calendar-event"></i>
+                        <span th:text="${d.totalEventos}">1</span>
+                    </span>
+
+                </a>
+
+            </nav>
+
+
+            <div class="plan-grade">
+
+                <!-- O DIA ESCOLHIDO -->
+                <section class="card plan-painel">
+
+                    <header class="plan-painel__topo">
+
+                        <div>
+                            <h2 th:text="${diaSelecionado.nomeCompleto}">Segunda-feira</h2>
+
+                            <p th:text="${diaSelecionado.dataTexto + (diaSelecionado.hoje ? ' · hoje' : '')}">
+                                16 de novembro · hoje
+                            </p>
+                        </div>
+
+                        <p class="plan-painel__resumo">
+                            <span data-dia-feitas th:text="${diaSelecionado.feitas}">2</span>
+                            de
+                            <span data-dia-total th:text="${diaSelecionado.total}">3</span>
+                            feitas<span th:if="${diaSelecionado.minutosTexto != ''}"
+                                        th:text="${' · ' + diaSelecionado.minutosTexto}"> · 3h</span>
+                        </p>
+
+                    </header>
+
+                    <p class="plan-vazio"
+                       th:if="${diaSelecionado.total == 0}">
+                        Nada planejado para este dia.
+                    </p>
+
+                    <ul class="plan-lista"
+                        th:unless="${diaSelecionado.total == 0}">
+
+                        <li class="plan-atividade"
+                            th:each="a : ${diaSelecionado.atividades}"
+                            th:classappend="${a.concluida} ? 'plan-atividade--feita'">
+
+                            <form method="post"
+                                  class="plan-marca"
+                                  th:action="@{/planejamento/atividades/{id}/concluir(id=${a.id})}">
+
+                                <input type="hidden" name="feita" th:value="${!a.concluida}">
+                                <input type="hidden" name="semana" th:value="${semana.inicio}">
+                                <input type="hidden" name="selecionado" th:value="${diaSelecionado.dia}">
+
+                                <button type="submit"
+                                        class="plan-marca__botao"
+                                        th:attr="aria-pressed=${a.concluida},aria-label=${(a.concluida ? 'Desmarcar: ' : 'Marcar como feita: ') + a.titulo}">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+
+                            </form>
+
+                            <div class="plan-atividade__texto">
+
+                                <b th:text="${a.titulo}">Título</b>
+
+                                <div class="plan-meta"
+                                     th:if="${a.detalhe != null or a.disciplinaNome != null or a.estudadoTexto != null or a.daTarefa or !a.concluida}">
+
+                                    <small th:if="${a.detalhe != null}">
+                                        <i class="bi bi-clock"></i>
+                                        <span th:text="${a.detalhe}">14:00 · 1h</span>
+                                    </small>
+
+                                    <span class="plan-etiqueta"
+                                          th:if="${a.disciplinaNome != null}"
+                                          th:classappend="'cor-' + ${a.cor}"
+                                          th:text="${a.disciplinaNome}">Cálculo</span>
+
+                                    <small class="plan-tarefa"
+                                           th:if="${a.daTarefa}">
+                                        <i class="bi bi-flag"></i>
+                                        <span th:text="${a.tarefaPrazoTexto != null ? 'Tarefa · ' + a.tarefaPrazoTexto : 'Tarefa'}">Tarefa · entrega 20/11</span>
+                                    </small>
+
+                                    <small class="plan-estudou"
+                                           th:if="${a.estudadoTexto != null}">
+                                        <i class="bi bi-hourglass-bottom"></i>
+                                        <span th:text="${a.estudadoTexto}">estudou 25min</span>
+                                    </small>
+
+                                    <!-- Leva ao Cronômetro já com esta atividade escolhida -->
+                                    <a class="plan-estudar"
+                                       th:unless="${a.concluida}"
+                                       th:href="@{/cronometro(atividade=${a.id})}">
+                                        <i class="bi bi-play-fill"></i>
+                                        Começar a estudar
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                            <div class="plan-ordem"
+                                 th:if="${diaSelecionado.podeSubir(a.id) or diaSelecionado.podeDescer(a.id)}">
+
+                                <form method="post"
+                                      th:if="${diaSelecionado.podeSubir(a.id)}"
+                                      th:action="@{/planejamento/atividades/{id}/mover(id=${a.id})}">
+
+                                    <input type="hidden" name="direcao" value="subir">
+                                    <input type="hidden" name="semana" th:value="${semana.inicio}">
+                                    <input type="hidden" name="selecionado" th:value="${diaSelecionado.dia}">
+
+                                    <button type="submit"
+                                            class="plan-ordem__seta"
+                                            title="Subir"
+                                            aria-label="Subir esta atividade">
+                                        <i class="bi bi-chevron-up"></i>
+                                    </button>
+
+                                </form>
+
+                                <form method="post"
+                                      th:if="${diaSelecionado.podeDescer(a.id)}"
+                                      th:action="@{/planejamento/atividades/{id}/mover(id=${a.id})}">
+
+                                    <input type="hidden" name="direcao" value="descer">
+                                    <input type="hidden" name="semana" th:value="${semana.inicio}">
+                                    <input type="hidden" name="selecionado" th:value="${diaSelecionado.dia}">
+
+                                    <button type="submit"
+                                            class="plan-ordem__seta"
+                                            title="Descer"
+                                            aria-label="Descer esta atividade">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                            <button type="button"
+                                    class="action-btn"
+                                    title="Editar atividade"
+                                    aria-label="Editar atividade"
+                                    data-editar="janelaAtividade"
+                                    th:attr="data-acao=@{/planejamento/atividades/{id}/editar(id=${a.id})},
+                                             data-campo-titulo=${a.titulo},
+                                             data-campo-dia=${a.dia},
+                                             data-campo-disciplina-id=${a.disciplinaId},
+                                             data-campo-hora-inicio=${a.horaTexto},
+                                             data-campo-duracao-min=${a.duracaoMin}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+
+                            <button type="button"
+                                    class="action-btn plan-mover"
+                                    title="Mover para outro dia"
+                                    aria-label="Mover para outro dia"
+                                    data-editar="janelaMoverDia"
+                                    th:attr="data-acao=@{/planejamento/atividades/{id}/dia(id=${a.id})},
+                                             data-janela-titulo=${'Mover “' + a.titulo + '”'}">
+                                <i class="bi bi-calendar2-week"></i>
+                            </button>
+
+                            <form method="post"
+                                  class="plan-excluir"
+                                  th:action="@{/planejamento/atividades/{id}/excluir(id=${a.id})}"
+                                  th:attr="data-confirmar=${'Excluir a atividade “' + a.titulo + '”? Isso não pode ser desfeito.'}">
+
+                                <input type="hidden" name="semana" th:value="${semana.inicio}">
+                                <input type="hidden" name="selecionado" th:value="${diaSelecionado.dia}">
+
+                                <button type="submit"
+                                        class="action-btn"
+                                        title="Excluir atividade"
+                                        aria-label="Excluir atividade">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+
+                            </form>
+
+                            <!-- ETAPAS: a mini-lista de dentro da atividade (bloco que abre e fecha) -->
+                            <details class="plan-etapas"
+                                     th:open="${etapaAberta != null and etapaAberta == a.id}">
+
+                                <summary>
+                                    <i class="bi bi-list-check"></i>
+                                    <span data-etapas-texto th:text="${a.etapasTexto}">2 de 3 etapas</span>
+                                </summary>
+
+                                <ul class="plan-etapas__lista"
+                                    th:unless="${#lists.isEmpty(a.etapas)}">
+
+                                    <li class="plan-etapa"
+                                        th:each="e : ${a.etapas}"
+                                        th:classappend="${e.concluida} ? 'plan-etapa--feita'">
+
+                                        <form method="post"
+                                              class="plan-etapa__marca"
+                                              th:action="@{/planejamento/etapas/{id}/concluir(id=${e.id})}">
+
+                                            <input type="hidden" name="feita" th:value="${!e.concluida}">
+                                            <input type="hidden" name="semana" th:value="${semana.inicio}">
+                                            <input type="hidden" name="selecionado" th:value="${diaSelecionado.dia}">
+
+                                            <button type="submit"
+                                                    class="plan-etapa__botao"
+                                                    th:attr="aria-pressed=${e.concluida},aria-label=${(e.concluida ? 'Desmarcar: ' : 'Marcar como feita: ') + e.titulo}">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+
+                                        </form>
+
+                                        <span class="plan-etapa__titulo" th:text="${e.titulo}">Ler o capítulo</span>
+
+                                        <form method="post"
+                                              class="plan-etapa__excluir"
+                                              th:action="@{/planejamento/etapas/{id}/excluir(id=${e.id})}">
+
+                                            <input type="hidden" name="semana" th:value="${semana.inicio}">
+                                            <input type="hidden" name="selecionado" th:value="${diaSelecionado.dia}">
+
+                                            <button type="submit"
+                                                    title="Excluir etapa"
+                                                    aria-label="Excluir etapa">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+
+                                        </form>
+
+                                    </li>
+
+                                </ul>
+
+                                <form method="post"
+                                      class="plan-etapa-nova"
+                                      th:action="@{/planejamento/atividades/{id}/etapas(id=${a.id})}">
+
+                                    <input type="hidden" name="semana" th:value="${semana.inicio}">
+                                    <input type="hidden" name="selecionado" th:value="${diaSelecionado.dia}">
+
+                                    <input type="text"
+                                           name="titulo"
+                                           required
+                                           maxlength="120"
+                                           placeholder="Nova etapa"
+                                           aria-label="Nome da nova etapa">
+
+                                    <button type="submit" class="btn-outline">Adicionar</button>
+
+                                </form>
+
+                            </details>
+
+                        </li>
+
+                    </ul>
+
+                    <!-- EVENTOS DA AGENDA neste dia (provas, seminários...), em ordem de hora -->
+                    <div class="plan-prazos plan-eventos"
+                         th:unless="${#lists.isEmpty(diaSelecionado.eventos)}">
+
+                        <h3 class="plan-prazos__titulo">
+                            <i class="bi bi-calendar-event"></i>
+                            Eventos neste dia
+                        </h3>
+
+                        <ul class="plan-prazos__lista">
+
+                            <li class="plan-prazo plan-evento"
+                                th:each="ev : ${diaSelecionado.eventos}">
+
+                                <strong class="plan-evento__hora" th:text="${ev.horaTexto()}">14:00</strong>
+
+                                <div class="plan-prazo__texto">
+
+                                    <b th:text="${ev.titulo}">Prova de Cálculo</b>
+
+                                    <small>
+                                        <span class="plan-etiqueta" th:text="${ev.categoriaTexto()}">Prova</span>
+                                        <span th:if="${ev.descricao != null}" th:text="${ev.descricao}">Capítulos 1 a 3</span>
+                                    </small>
+
+                                </div>
+
+                                <div class="plan-evento__acoes">
+
+                                    <button type="button"
+                                            class="action-btn"
+                                            title="Editar evento"
+                                            aria-label="Editar evento"
+                                            data-editar="janelaEvento"
+                                            data-janela-titulo="Editar evento"
+                                            data-janela-botao="Salvar alterações"
+                                            th:attr="data-acao=@{/eventos/{id}/editar(id=${ev.id})},
+                                                     data-campo-titulo=${ev.titulo},
+                                                     data-campo-descricao=${ev.descricao},
+                                                     data-campo-categoria=${ev.categoria},
+                                                     data-campo-disciplina-id=${ev.disciplinaId},
+                                                     data-campo-data-evento=${ev.dataEventoCampo()}">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+
+                                    <form method="post"
+                                          th:action="@{/eventos/{id}/excluir(id=${ev.id})}"
+                                          th:attr="data-confirmar=${'Excluir o evento “' + ev.titulo + '”? Isso não pode ser desfeito.'}">
+
+                                        <button type="submit"
+                                                class="action-btn"
+                                                title="Excluir evento"
+                                                aria-label="Excluir evento">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                    <!-- PRAZOS DE ENTREGA: as tarefas pendentes que vencem neste dia -->
+                    <div class="plan-prazos"
+                         th:unless="${#lists.isEmpty(diaSelecionado.prazos)}"
+                         th:with="diaSugerido=${diaSelecionado.dia.isBefore(hoje) ? hoje : diaSelecionado.dia}">
+
+                        <h3 class="plan-prazos__titulo">
+                            <i class="bi bi-flag-fill"></i>
+                            Prazos de entrega neste dia
+                        </h3>
+
+                        <ul class="plan-prazos__lista">
+
+                            <li class="plan-prazo"
+                                th:each="p : ${diaSelecionado.prazos}"
+                                th:classappend="${p.atrasada} ? 'plan-prazo--atrasada'">
+
+                                <div class="plan-prazo__texto">
+
+                                    <b th:text="${p.titulo}">Trabalho de Algoritmos</b>
+
+                                    <small>
+                                        <span class="badge"
+                                              th:classappend="${p.prioridadeClasse}"
+                                              th:text="${p.prioridadeTexto}">Alta</span>
+
+                                        <span class="plan-etiqueta"
+                                              th:if="${p.disciplinaNome != null}"
+                                              th:classappend="'cor-' + ${p.cor}"
+                                              th:text="${p.disciplinaNome}">Cálculo</span>
+
+                                        <span class="plan-prazo__atraso"
+                                              th:if="${p.atrasada}">atrasada</span>
+
+                                        <span class="plan-prazo__ok"
+                                              th:if="${p.jaPlanejada}">
+                                            <i class="bi bi-check2"></i>
+                                            planejada para <span th:text="${p.planejadaParaTexto}">18/11</span>
+                                        </span>
+                                    </small>
+
+                                </div>
+
+                                <!-- Planejar: abre a janela de atividade já preenchida e ligada à tarefa -->
+                                <button type="button"
+                                        class="plan-estudar"
+                                        data-editar="janelaAtividade"
+                                        data-janela-titulo="Planejar tarefa"
+                                        data-janela-botao="Planejar"
+                                        th:attr="data-acao=@{/planejamento/atividades},
+                                                 data-campo-titulo=${p.titulo},
+                                                 data-campo-tarefa-id=${p.tarefaId},
+                                                 data-campo-disciplina-id=${p.disciplinaId},
+                                                 data-campo-dia=${diaSugerido}">
+                                    <i class="bi bi-calendar-plus"></i>
+                                    Planejar
+                                </button>
+
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                    <button type="button"
+                            class="plan-adicionar"
+                            data-editar="janelaAtividade"
+                            th:attr="data-acao=@{/planejamento/atividades},
+                                     data-janela-titulo=${'Nova atividade · ' + diaSelecionado.nomeCompleto + ', ' + diaSelecionado.dataTexto},
+                                     data-janela-botao='Adicionar',
+                                     data-dia-fixo='sim',
+                                     data-campo-dia=${diaSelecionado.dia}">
+                        <i class="bi bi-plus-lg"></i>
+                        Adicionar atividade neste dia
+                    </button>
+
+                    <button type="button"
+                            class="plan-adicionar"
+                            data-editar="janelaEvento"
+                            th:attr="data-acao=@{/eventos},
+                                     data-janela-titulo='Novo evento',
+                                     data-janela-botao='Adicionar',
+                                     data-campo-data-evento=${diaSelecionado.dia + 'T08:00'}">
+                        <i class="bi bi-calendar-plus"></i>
+                        Novo evento neste dia (prova, seminário...)
+                    </button>
+
+                </section>
+
+
+                <!-- RESUMO DA SEMANA -->
+                <aside class="plan-lateral">
+
+                    <section class="card plan-resumo">
+
+                        <p class="plan-resumo__rotulo">Resumo da semana</p>
+
+                        <p class="plan-resumo__numero">
+                            <strong data-semana-feitas th:text="${semana.feitas}">5</strong>
+                            <span>de <span data-semana-total th:text="${semana.total}">9</span> feitas</span>
+                        </p>
+
+                        <progress class="barra barra--grande"
+                                  max="100"
+                                  th:value="${semana.percentual}"
+                                  value="0"
+                                  data-semana-barra></progress>
+
+                        <p class="plan-resumo__tempo"
+                           th:if="${semana.minutosTexto != ''}"
+                           th:text="${semana.minutosTexto + ' planejadas'}">6h planejadas</p>
+
+                        <form method="post"
+                              class="plan-copiar"
+                              action="/planejamento/copiar-semana">
+
+                            <input type="hidden" name="semana" th:value="${semana.inicio}">
+
+                            <button type="submit" class="btn-outline">
+                                <i class="bi bi-copy"></i>
+                                Copiar semana anterior
+                            </button>
+
+                            <small>Repete aqui as atividades da semana passada, sem marcar nada como feito.</small>
+
+                        </form>
+
+                    </section>
+
+                    <section class="card plan-disciplinas"
+                             th:unless="${#lists.isEmpty(semana.tempoPorDisciplina)}">
+
+                        <p class="plan-resumo__rotulo">Tempo por disciplina</p>
+
+                        <div class="plan-tempo"
+                             th:each="t : ${semana.tempoPorDisciplina}">
+
+                            <div class="plan-tempo__linha">
+                                <span th:text="${t.nome}">Cálculo</span>
+                                <span th:text="${t.minutosTexto}">3h</span>
+                            </div>
+
+                            <progress class="barra"
+                                      th:classappend="'cor-' + ${t.cor}"
+                                      max="100"
+                                      th:value="${t.percentual}"
+                                      value="0"></progress>
+
+                        </div>
+
+                    </section>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- JANELA PARA ADICIONAR E EDITAR: os campos são preenchidos pelo janelas.js a partir do botão que a abriu -->
+<dialog class="janela janela--form"
+        id="janelaAtividade"
+        aria-labelledby="tituloAtividade">
+
+    <form method="post"
+          action="/planejamento/atividades"
+          class="janela__corpo">
+
+        <h2 class="janela__titulo" id="tituloAtividade">Editar atividade</h2>
+
+        <input type="hidden" name="semana" th:value="${semana.inicio}">
+        <input type="hidden" name="selecionado" th:value="${diaSelecionado.dia}">
+        <input type="hidden" name="tarefaId">
+
+        <div class="form-grid">
+
+            <div class="field full">
+                <label for="atvTitulo">O que você vai fazer</label>
+                <input id="atvTitulo" name="titulo" type="text" required maxlength="120">
+            </div>
+
+            <div class="field" data-so-sem-dia-fixo>
+                <label for="atvDia">Dia</label>
+                <input id="atvDia" name="dia" type="date" required>
+            </div>
+
+            <div class="field">
+                <label for="atvDisciplina">Disciplina</label>
+                <select id="atvDisciplina" name="disciplinaId">
+                    <option value="">Nenhuma</option>
+                    <option th:each="disciplina : ${disciplinas}"
+                            th:value="${disciplina.id}"
+                            th:text="${disciplina.nome}">Disciplina</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="atvHora">Horário (opcional)</label>
+                <input id="atvHora" name="horaInicio" type="time">
+            </div>
+
+            <div class="field">
+                <label for="atvDuracao">Duração em minutos (opcional)</label>
+                <input id="atvDuracao" name="duracaoMin" type="number" min="1" max="1440" step="1" inputmode="numeric" placeholder="ex.: 60">
+            </div>
+
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-check-lg"></i>
+                <span data-rotulo-salvar>Salvar alterações</span>
+            </button>
+        </div>
+
+    </form>
+
+</dialog>
+
+<!-- JANELA PARA MOVER A ATIVIDADE DE DIA: atalhos (hoje, amanhã, próxima segunda) ou uma data -->
+<dialog class="janela janela--form"
+        id="janelaMoverDia"
+        aria-labelledby="tituloMoverDia">
+    <form method="post"
+          action="/planejamento/atividades"
+          class="janela__corpo">
+
+        <h2 class="janela__titulo" id="tituloMoverDia">Mover para outro dia</h2>
+
+        <input type="hidden" name="semana" th:value="${semana.inicio}">
+        <input type="hidden" name="selecionado" th:value="${diaSelecionado.dia}">
+
+        <div class="mover-atalhos">
+            <button type="submit" name="atalho" value="hoje" class="btn-outline" formnovalidate>Hoje</button>
+            <button type="submit" name="atalho" value="amanha" class="btn-outline" formnovalidate>Amanhã</button>
+            <button type="submit" name="atalho" value="segunda" class="btn-outline" formnovalidate>Próxima segunda</button>
+        </div>
+
+        <div class="field">
+            <label for="moverDia">Ou escolha o dia</label>
+            <input id="moverDia" name="dia" type="date" th:min="${hoje}" th:value="${hoje.plusDays(1)}">
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-calendar2-check"></i>
+                <span>Mover</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="janela janela--form"
+        id="janelaEvento"
+        aria-labelledby="tituloEvento">
+
+    <form method="post"
+          action="/eventos"
+          class="janela__corpo">
+
+        <h2 class="janela__titulo" id="tituloEvento">Editar evento</h2>
+
+        <div class="form-grid">
+
+            <div class="field full">
+                <label for="evTitulo">Título</label>
+                <input id="evTitulo" name="titulo" type="text" required maxlength="100">
+            </div>
+
+            <div class="field">
+                <label for="evCategoria">Categoria</label>
+                <select id="evCategoria" name="categoria" required>
+                    <option value="PROVA">Prova</option>
+                    <option value="TRABALHO">Trabalho</option>
+                    <option value="SEMINARIO">Seminário</option>
+                    <option value="ENTREGA">Entrega</option>
+                    <option value="LEMBRETE">Lembrete</option>
+                    <option value="OUTRO">Outro</option>
+                </select>
+            </div>
+
+            <div class="field full">
+                <label for="evDisciplina">Disciplina (opcional)</label>
+                <select id="evDisciplina" name="disciplinaId">
+                    <option value="">Nenhuma</option>
+                    <option th:each="disciplina : ${disciplinas}"
+                            th:value="${disciplina.id}"
+                            th:text="${disciplina.nome}">Disciplina</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="evData">Data e hora</label>
+                <input id="evData" name="dataEvento" type="datetime-local" required>
+            </div>
+
+            <div class="field full">
+                <label for="evDescricao">Descrição (opcional)</label>
+                <textarea id="evDescricao" name="descricao" rows="3" maxlength="500"></textarea>
+            </div>
+
+        </div>
+
+        <div class="janela__acoes">
+            <button type="button" class="btn-outline" data-fechar>Cancelar</button>
+            <button type="submit" class="btn-main">
+                <i class="bi bi-check-lg"></i>
+                <span data-rotulo-salvar>Salvar alterações</span>
+            </button>
+        </div>
+
+    </form>
+
+</dialog>
+
+<script th:src="@{/js/appPages.js}" defer></script>
+<script th:src="@{/js/manter-posicao.js}" defer></script>
+<script th:src="@{/js/sem-recarregar.js}" defer></script>
+<script th:src="@{/js/sino.js}" defer></script>
+<script th:src="@{/js/janelas.js}" defer></script>
+<script th:src="@{/js/planejamento.js}" defer></script>
+
+</body>
+
+</html>

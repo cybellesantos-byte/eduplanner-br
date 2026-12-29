@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+    O seletor do modo claro/escuro: três opções (Seguir o computador, Claro, Escuro).
+
+    Uso:
+        <div th:replace="~{templates/fragmentos/modos.html :: escolha(${modo-marcado})}"></div>
+
+    A lista vem do atributo "modosDoTema", que o TemaDeCor coloca em toda tela.
+    Quem escolhe envia o campo "temaModo" (por exemplo "escuro").
+-->
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<fieldset class="escolha-de-modo"
+          th:fragment="escolha(marcado)">
+
+    <legend class="escolha-de-cor__titulo">
+        Modo claro ou escuro
+    </legend>
+
+    <div class="escolha-de-modo__opcoes">
+
+        <label class="escolha-de-modo__opcao"
+               th:each="modo : ${modosDoTema}">
+
+            <input type="radio"
+                   name="temaModo"
+                   th:value="${modo.valor}"
+                   th:checked="${modo.valor == marcado}"/>
+
+            <span class="escolha-de-modo__rotulo"
+                  th:text="${modo.rotulo}">Claro</span>
+
+        </label>
+
+    </div>
+
+</fieldset>
+
+</body>
+</html>

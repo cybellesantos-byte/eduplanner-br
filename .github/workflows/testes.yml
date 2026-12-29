@@ -1,0 +1,55 @@
+# Roda todos os testes do EduPlanner sozinho, no GitHub, a cada PR e a cada envio para a main.
+# O resultado aparece no próprio PR: verde (passou) ou vermelho (falhou).
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Só precisa LER o código; não recebe permissão para alterar nada no repositório.
+permissions:
+  contents: read
+
+# Se você enviar outro commit enquanto a rodada anterior ainda roda, a antiga é cancelada.
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+# As actions abaixo estão fixadas pelo SHA do commit (e não por "@v7"): uma tag pode ser movida por quem
+# controla o repositório da action, o SHA não. O comentário ao lado diz a versão; o Dependabot atualiza os dois.
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: sistema-academico
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Instalar o Java 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      # Unitários, de banco e de integração (o Docker já vem na máquina do GitHub:
+      # os testes sobem um PostgreSQL descartável sozinhos, via Testcontainers).
+      - name: Rodar os testes
+        run: ./mvnw -B test
+
+      # Se algo falhar, guarda os relatórios para você baixar e ver o motivo.
+      - name: Guardar relatórios dos testes (só se falhar)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: relatorios-dos-testes
+          path: |
+            sistema-academico/target/surefire-reports
+            sistema-academico/target/api-de-integracao.log
+          retention-days: 7
